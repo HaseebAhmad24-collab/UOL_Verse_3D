@@ -22,26 +22,25 @@ export class CampusLife {
   }
 
   _initTraffic() {
-    // Real UOL road loops: Uol Soca Street <-> East-Central Spine <-> South Entrance Loop
+    // Official UOL Masterplan Road Loops: Main Avenue <-> North Loop <-> West Spine
     const campusLoop = [
-      new THREE.Vector3(-105, 0, -106),
-      new THREE.Vector3(145, 0, -114),
-      new THREE.Vector3(145, 0, 90),
-      new THREE.Vector3(55, 0, 173),
-      new THREE.Vector3(-77, 0, 176),
+      new THREE.Vector3(0, 0, 176),
+      new THREE.Vector3(0, 0, -168),
+      new THREE.Vector3(-110, 0, -168),
+      new THREE.Vector3(-110, 0, 182),
     ];
-    const socaStreet = [
-      new THREE.Vector3(-220, 0, -100),
-      new THREE.Vector3(240, 0, -118),
-      new THREE.Vector3(240, 0, -113),
-      new THREE.Vector3(-220, 0, -95),
+    const defenceRoad = [
+      new THREE.Vector3(-210, 0, 206),
+      new THREE.Vector3(210, 0, 206),
+      new THREE.Vector3(210, 0, 211),
+      new THREE.Vector3(-210, 0, 211),
     ];
 
     const configs = [
-      { path: campusLoop, t: 0.0, speed: 14, color: 0x059669, isShuttle: true },
-      { path: campusLoop, t: 0.5, speed: 16, color: 0x3b82f6, isShuttle: false },
-      { path: socaStreet, t: 0.1, speed: 20, color: 0xe11d48, isShuttle: false },
-      { path: socaStreet, t: 0.65, speed: 18, color: 0xf59e0b, isShuttle: false },
+      { path: campusLoop, t: 0.05, speed: 13, color: 0x059669, isShuttle: true },
+      { path: campusLoop, t: 0.55, speed: 16, color: 0x3b82f6, isShuttle: false },
+      { path: defenceRoad, t: 0.1, speed: 22, color: 0xe11d48, isShuttle: false },
+      { path: defenceRoad, t: 0.6, speed: 20, color: 0xf59e0b, isShuttle: false },
     ];
 
     const busTex = createUolBusTexture();
@@ -106,13 +105,13 @@ export class CampusLife {
   _initNPCs() {
     const colors = [0x2563eb, 0xd97706, 0x7c3aed, 0x059669, 0xdb2777];
     const routes = [
-      [new THREE.Vector3(-18, 0, 66), new THREE.Vector3(18, 0, 66)],
-      [new THREE.Vector3(-60, 0, 20), new THREE.Vector3(-60, 0, -50)],
-      [new THREE.Vector3(40, 0, 48), new THREE.Vector3(64, 0, 48)],
-      [new THREE.Vector3(36, 0, -10), new THREE.Vector3(36, 0, -45)],
-      [new THREE.Vector3(-4, 0, 155), new THREE.Vector3(-4, 0, 82)],
-      [new THREE.Vector3(4, 0, 82), new THREE.Vector3(4, 0, 155)],
-      [new THREE.Vector3(-115, 0, 40), new THREE.Vector3(-115, 0, -20)],
+      [new THREE.Vector3(-5, 0, 170), new THREE.Vector3(-5, 0, 10)],
+      [new THREE.Vector3(5, 0, 10), new THREE.Vector3(5, 0, 170)],
+      [new THREE.Vector3(12, 0, 20), new THREE.Vector3(28, 0, 20)],
+      [new THREE.Vector3(12, 0, -48), new THREE.Vector3(24, 0, -48)],
+      [new THREE.Vector3(8, 0, -20), new THREE.Vector3(8, 0, -110)],
+      [new THREE.Vector3(-18, 0, 130), new THREE.Vector3(-75, 0, 130)],
+      [new THREE.Vector3(50, 0, 120), new THREE.Vector3(115, 0, 120)],
     ];
 
     for (let i = 0; i < 14; i++) {
@@ -143,8 +142,8 @@ export class CampusLife {
 
   _initCoins() {
     const spots = [
-      [-6, 185], [0, 32], [88, -26], [156, -30],
-      [-16, 112], [96, 32], [108, 122], [185, 25],
+      [0, 175], [18, 18], [14, -48], [54, -82],
+      [94, -45], [-54, 22], [-14, -64], [82, 118],
     ];
     const geo = new THREE.OctahedronGeometry(0.75, 0);
     const mat = new THREE.MeshStandardMaterial({
@@ -222,15 +221,15 @@ export class CampusLife {
         this.missionStage = 0;
         this.onToast?.('Time up! Try the Campus Challenge again.');
       } else if (this.missionStage === 1) {
-        // Student Parking around (55, 142)
-        if (Math.hypot(playerPos.x - 55, playerPos.z - 142) < 26) {
+        // Student Parking around (-94, 148)
+        if (Math.hypot(playerPos.x + 94, playerPos.z - 148) < 26) {
           this.missionStage = 2;
           this.audio.playChime();
-          this.onToast?.('Parking reached! Now head to CS Department!');
+          this.onToast?.('Parking reached! Now head to CS & Engineering Wing!');
         }
       } else if (this.missionStage === 2) {
-        // Real OSM CS Department around (90, -68)
-        if (Math.hypot(playerPos.x - 90, playerPos.z + 68) < 28) {
+        // CS & Engineering Wing around (54, -108)
+        if (Math.hypot(playerPos.x - 54, playerPos.z + 108) < 34) {
           this.missionActive = false;
           this.missionStage = 0;
           this.audio.playChime();

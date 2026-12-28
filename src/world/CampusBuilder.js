@@ -119,8 +119,10 @@ export class CampusBuilder {
 
       if (isPitch) {
         this._buildCricketGroundDetails(g.polygon);
+        this._buildSportsBleachers();
       } else if (g.id === 'central-lawn') {
         this._buildCentralGardenAndPergola(g.polygon);
+        this._buildMainParkPond(g.polygon);
       }
     }
   }
@@ -383,13 +385,13 @@ export class CampusBuilder {
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xd6c3a5, roughness: 0.85 });
     const capMat = new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.7 });
 
-    // Campus perimeter walls enclosing real UOL campus (with Main Gate opening at x in [-16, 4], z = 205)
+    // Campus perimeter walls enclosing Masterplan (Gate No. 2 opening at x in [-10, 10], z = 192)
     const walls = [
-      { x: -133, z: 205, w: 234, d: 1.2 },
-      { x: 127, z: 205, w: 246, d: 1.2 },
-      { x: 0, z: -210, w: 500, d: 1.2 },
-      { x: -250, z: -2.5, w: 1.2, d: 416 },
-      { x: 250, z: -2.5, w: 1.2, d: 416 },
+      { x: -105, z: 192, w: 190, d: 1.2 },
+      { x: 105, z: 192, w: 190, d: 1.2 },
+      { x: 0, z: -195, w: 400, d: 1.2 },
+      { x: -200, z: -1.5, w: 1.2, d: 388 },
+      { x: 200, z: -1.5, w: 1.2, d: 388 },
     ];
 
     for (const w of walls) {
@@ -406,93 +408,87 @@ export class CampusBuilder {
       this.collision.addBox(w.x - w.w / 2, w.x + w.w / 2, w.z - w.d / 2, w.z + w.d / 2, 'Boundary Wall');
     }
 
-    // Authentic UOL Gate No. 2 (from UOL ref 13) at (-6, 205)
+    // Authentic UOL Gate No. 2 (from UOL ref 13) centered on Main Avenue at (0, 192)
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
     const gateIronMat = new THREE.MeshStandardMaterial({ color: 0x14532d, metalness: 0.4, roughness: 0.6 });
 
-    // Cylindrical steel support columns
     const colGeo = new THREE.CylinderGeometry(0.45, 0.5, 9.5, 12);
-    [[-16, 205], [-13, 205], [4, 205], [7, 205]].forEach(([px, pz]) => {
+    [[-11.5, 192], [-8.5, 192], [8.5, 192], [11.5, 192]].forEach(([px, pz]) => {
       const col = new THREE.Mesh(colGeo, steelMat);
       col.position.set(px, 4.75, pz);
       col.castShadow = true;
       this.scene.add(col);
     });
 
-    // White fascia banner with green Minar-e-Pakistan logo & typography
     const bannerMat = new THREE.MeshStandardMaterial({ map: this.gate2Tex, roughness: 0.35 });
     const banner = new THREE.Mesh(
       new THREE.BoxGeometry(25, 4.2, 0.5),
       [steelMat, steelMat, steelMat, steelMat, bannerMat, bannerMat]
     );
-    banner.position.set(-4.5, 8.2, 205);
+    banner.position.set(0, 8.2, 192);
     banner.castShadow = true;
     this.scene.add(banner);
 
-    // 3D Steel Space-Frame Truss above the Gate 2 banner
     const nodeGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.4, 8);
     const strutGeo = new THREE.CylinderGeometry(0.08, 0.08, 3.6, 6);
-    for (let x = -16; x <= 7; x += 3.8) {
+    for (let x = -11.5; x <= 11.5; x += 3.8) {
       const topNode = new THREE.Mesh(nodeGeo, steelMat);
-      topNode.position.set(x, 13.2, 205);
+      topNode.position.set(x, 13.2, 192);
       this.scene.add(topNode);
 
       const botNode = new THREE.Mesh(nodeGeo, steelMat);
-      botNode.position.set(x, 10.6, 205);
+      botNode.position.set(x, 10.6, 192);
       this.scene.add(botNode);
 
       const vStrut = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 6), steelMat);
-      vStrut.position.set(x, 11.9, 205);
+      vStrut.position.set(x, 11.9, 192);
       this.scene.add(vStrut);
 
-      if (x + 3.8 <= 7.5) {
+      if (x + 3.8 <= 12) {
         const dStrut = new THREE.Mesh(strutGeo, steelMat);
-        dStrut.position.set(x + 1.9, 11.9, 205);
+        dStrut.position.set(x + 1.9, 11.9, 192);
         dStrut.rotation.z = 0.85;
         this.scene.add(dStrut);
 
         const hStrut = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.8, 6), steelMat);
-        hStrut.position.set(x + 1.9, 13.2, 205);
+        hStrut.position.set(x + 1.9, 13.2, 192);
         hStrut.rotation.z = Math.PI / 2;
         this.scene.add(hStrut);
       }
     }
 
-    // Dark green ribbed sliding iron gates (partially open)
     const leafGeo = new THREE.BoxGeometry(4.8, 3.4, 0.25);
     const leftLeaf = new THREE.Mesh(leafGeo, gateIronMat);
-    leftLeaf.position.set(-14.2, 1.7, 205);
+    leftLeaf.position.set(-9.5, 1.7, 192);
     leftLeaf.castShadow = true;
     this.scene.add(leftLeaf);
 
     const rightLeaf = new THREE.Mesh(leafGeo, gateIronMat);
-    rightLeaf.position.set(5.2, 1.7, 205);
+    rightLeaf.position.set(9.5, 1.7, 192);
     rightLeaf.castShadow = true;
     this.scene.add(rightLeaf);
 
-    // Yellow & black jersey barriers + painted road curbs
     const barrierMat = new THREE.MeshStandardMaterial({ map: this.curbTex, roughness: 0.7 });
-    [-12.5, 3.5].forEach((bx) => {
+    [-6.5, 6.5].forEach((bx) => {
       const barrier = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 0.7), barrierMat);
-      barrier.position.set(bx, 0.55, 208);
+      barrier.position.set(bx, 0.55, 196);
       barrier.castShadow = true;
       this.scene.add(barrier);
     });
 
-    const curbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 38), barrierMat);
-    curbLeft.position.set(-11.5, 0.12, 188);
+    const curbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 340), barrierMat);
+    curbLeft.position.set(-7.5, 0.12, 22);
     this.scene.add(curbLeft);
-    const curbRight = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 38), barrierMat);
-    curbRight.position.set(2.5, 0.12, 188);
+    const curbRight = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 340), barrierMat);
+    curbRight.position.set(7.5, 0.12, 22);
     this.scene.add(curbRight);
 
-    // Guardhouse
     const guard = new THREE.Mesh(new THREE.BoxGeometry(4.5, 3.4, 3.8), wallMat);
-    guard.position.set(-19.5, 1.7, 202);
+    guard.position.set(-15.5, 1.7, 189);
     guard.castShadow = true;
     this.scene.add(guard);
 
-    this.labelAnchors.push({ name: 'Gate No. 2 (Main Entrance)', pos: new THREE.Vector3(-4.5, 14.5, 205) });
+    this.labelAnchors.push({ name: 'Gate No. 2 (Main Entrance)', pos: new THREE.Vector3(0, 14.5, 192) });
   }
 
   _buildBuildings(buildings) {
@@ -540,8 +536,34 @@ export class CampusBuilder {
       // Distinct Roof Accents & Signature UOL Facades
       if (b.roofStyle === 'mosque') {
         this._buildUolMosqueDetails(cx, cz, w, d, b.height);
+        // Paved circular-paver courtyard facing Main Avenue (ref 27)
+        const court = new THREE.Mesh(
+          new THREE.BoxGeometry(18, 0.14, d + 10),
+          new THREE.MeshStandardMaterial({ map: this.paverTex, roughness: 0.85 })
+        );
+        court.position.set(cx - w / 2 - 9, 0.07, cz);
+        court.receiveShadow = true;
+        this.scene.add(court);
       } else if (b.roofStyle === 'curvedUol') {
         this._buildCurvedUolFacade(cx, maxZ, w, b.height);
+      } else if (b.roofStyle === 'barrel') {
+        const barrel = new THREE.Mesh(
+          new THREE.CylinderGeometry(w * 0.5, w * 0.5, d, 14, 1, false, 0, Math.PI),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 })
+        );
+        barrel.rotation.x = Math.PI / 2;
+        barrel.rotation.z = Math.PI / 2;
+        barrel.position.set(cx, b.height, cz);
+        this.scene.add(barrel);
+      } else if (b.roofStyle === 'whiteFins' || b.roofStyle === 'mainComplex') {
+        // Protruding vertical white concrete fins (from UOL ref 25)
+        const finMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+        for (let fz = cz - d / 2 + 6; fz <= cz + d / 2 - 6; fz += 12) {
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(1.6, b.height + 2.5, 1.4), finMat);
+          fin.position.set(minX - 0.6, (b.height + 2.5) / 2, fz);
+          fin.castShadow = true;
+          this.scene.add(fin);
+        }
       } else if (b.roofStyle === 'dome') {
         const dome = new THREE.Mesh(
           new THREE.SphereGeometry(Math.min(w, d) * 0.28, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
@@ -586,15 +608,77 @@ export class CampusBuilder {
       }
     }
 
-    // Arched Skybridge Corridor beside Engineering Block (from UOL ref 08)
-    this._buildArchedSkybridge(-140, -18);
-    // Double-Height Arched Glass Canopy Entrance at Engineering & Library (refs 15, 16)
-    this._buildArchedEntranceCanopy(-144, -18, Math.PI / 2);
-    this._buildArchedEntranceCanopy(78, 32, -Math.PI / 2);
-    // Rock Climbing Wall on CS Department East Wing (ref 17)
-    this._buildClimbingWall(108.5, -67);
-    // Campus Clock Tower & Marigold Flowerbed Roundabout in front of Admin Block (ref 14)
-    this._buildClockTowerRoundabout(-18, 114);
+    // Arched Skybridge Corridor inside Academic Courtyard (from UOL ref 08)
+    this._buildArchedSkybridge(84, -48);
+    // Double-Height Arched Glass Canopy Entrance at Main Academic Complex facing Main Avenue (refs 15, 16, 27)
+    this._buildArchedEntranceCanopy(22, -48, -Math.PI / 2);
+    // Night Wall-Washer Spotlights & Vertical Hanging UOL Banners on Main Complex West Facade (ref 20)
+    this._buildNightWallWashersAndBanners(23.5, -48, 38, 22);
+    // Rock Climbing Wall on SOCA / Sports Wing (ref 17)
+    this._buildClimbingWall(-123.5, 148);
+    // Campus Clock Tower & Marigold Flowerbed Roundabout at North end of Main Avenue (ref 14, 23)
+    this._buildClockTowerRoundabout(0, -168);
+  }
+
+  _buildSportsBleachers() {
+    // Long white covered grandstand along Main Avenue edge of Sports Turf (refs 22, 23, 24)
+    const standMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(7, 3.2, 108), standMat);
+    base.position.set(-15, 1.6, 22);
+    base.castShadow = true;
+    this.scene.add(base);
+
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.35, 110), roofMat);
+    canopy.position.set(-15.5, 6.2, 22);
+    canopy.rotation.z = -0.15;
+    canopy.castShadow = true;
+    this.scene.add(canopy);
+  }
+
+  _buildMainParkPond(poly) {
+    let cx = 0, cz = 0;
+    for (const p of poly) { cx += p.x; cz += p.z; }
+    cx /= poly.length;
+    cz /= poly.length;
+
+    // Scenic blue pond in the landscaped park (refs 22, 24)
+    const pondMat = new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9,
+      roughness: 0.12,
+      metalness: 0.45,
+    });
+    const pond = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 0.15, 24), pondMat);
+    pond.scale.set(1.3, 1, 0.85);
+    pond.position.set(cx - 24, 0.08, cz - 26);
+    this.scene.add(pond);
+  }
+
+  _buildNightWallWashersAndBanners(x, cz, span, h) {
+    // Vertical Hanging UOL Banners flanking main entrance (UMT ref 20 style)
+    const bannerMat = new THREE.MeshStandardMaterial({ map: this.uolCrestTex, roughness: 0.4 });
+    [-11, 11].forEach((dz) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.25, 10, 4.2), bannerMat);
+      b.position.set(x, h * 0.48, cz + dz);
+      this.scene.add(b);
+    });
+
+    // Warm upward wall-washer light beams at night (UMT ref 20 style)
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0xfde68a,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    this.atmosphere.onNightChange((nf) => {
+      beamMat.opacity = nf * 0.34;
+    });
+
+    for (let dz = -span / 2; dz <= span / 2; dz += 7.5) {
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(2.2, h * 0.85, 8, 1, true), beamMat);
+      beam.position.set(x - 0.3, h * 0.45, cz + dz);
+      this.scene.add(beam);
+    }
   }
 
   _addBuilding3DTrim(cx, cz, w, d, h) {

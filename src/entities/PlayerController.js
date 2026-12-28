@@ -7,7 +7,7 @@ export class PlayerController {
     this.collision = collisionWorld;
     this.atmosphere = atmosphere;
 
-    this.position = new THREE.Vector3(-6, 0, 196);
+    this.position = new THREE.Vector3(0, 0, 184);
     this.velocity = new THREE.Vector3();
     this.yaw = Math.PI; // Facing North into campus
     this.camYaw = Math.PI;
