@@ -11,6 +11,8 @@ Interactive 3D campus exploration web game of **The University of Lahore (Main C
 - **Cinematic Drone / Reel Mode (`C`):** Hides HUD and orbits smoothly over the campus for screen recording Reels/LinkedIn videos (`H` toggles the drone hint).
 
 ## Setup & Run Locally
+- **Quick Start (Windows):** Double-click `Start_UOL_Verse_3D.bat` to auto-install (if needed), start the server, and open the game in your browser.
+- **Manual:**
 ```bash
 npm install
 npm run dev
