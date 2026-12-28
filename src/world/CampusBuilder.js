@@ -7,6 +7,10 @@ import {
   createCircularPaverTexture,
   createStripedTurfTexture,
   createUolCrestSignTexture,
+  createGate2BannerTexture,
+  createClimbingWallTexture,
+  createClockFaceTexture,
+  createYellowBlackCurbTexture,
 } from './ProceduralTextures.js';
 
 export class CampusBuilder {
@@ -28,6 +32,10 @@ export class CampusBuilder {
     this.paverTex = createCircularPaverTexture();
     this.turfTex = createStripedTurfTexture();
     this.uolCrestTex = createUolCrestSignTexture();
+    this.gate2Tex = createGate2BannerTexture();
+    this.climbTex = createClimbingWallTexture();
+    this.clockTex = createClockFaceTexture();
+    this.curbTex = createYellowBlackCurbTexture();
 
     this.facadeMats = {};
     for (const style of ['uolBrick', 'sandstone', 'brick', 'concrete', 'granite', 'yellowWing', 'glass']) {
@@ -398,32 +406,93 @@ export class CampusBuilder {
       this.collision.addBox(w.x - w.w / 2, w.x + w.w / 2, w.z - w.d / 2, w.z + w.d / 2, 'Boundary Wall');
     }
 
-    // Grand UOL Main Gate Arch at (-6, 205)
-    const pillarGeo = new THREE.BoxGeometry(2.6, 8.5, 2.6);
-    const leftPillar = new THREE.Mesh(pillarGeo, wallMat);
-    leftPillar.position.set(-15.5, 4.25, 205);
-    leftPillar.castShadow = true;
-    this.scene.add(leftPillar);
+    // Authentic UOL Gate No. 2 (from UOL ref 13) at (-6, 205)
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
+    const gateIronMat = new THREE.MeshStandardMaterial({ color: 0x14532d, metalness: 0.4, roughness: 0.6 });
 
-    const rightPillar = new THREE.Mesh(pillarGeo, wallMat);
-    rightPillar.position.set(3.5, 4.25, 205);
-    rightPillar.castShadow = true;
-    this.scene.add(rightPillar);
+    // Cylindrical steel support columns
+    const colGeo = new THREE.CylinderGeometry(0.45, 0.5, 9.5, 12);
+    [[-16, 205], [-13, 205], [4, 205], [7, 205]].forEach(([px, pz]) => {
+      const col = new THREE.Mesh(colGeo, steelMat);
+      col.position.set(px, 4.75, pz);
+      col.castShadow = true;
+      this.scene.add(col);
+    });
 
-    const archBeam = new THREE.Mesh(new THREE.BoxGeometry(22, 2.4, 2.4), capMat);
-    archBeam.position.set(-6, 8.8, 205);
-    archBeam.castShadow = true;
-    this.scene.add(archBeam);
+    // White fascia banner with green Minar-e-Pakistan logo & typography
+    const bannerMat = new THREE.MeshStandardMaterial({ map: this.gate2Tex, roughness: 0.35 });
+    const banner = new THREE.Mesh(
+      new THREE.BoxGeometry(25, 4.2, 0.5),
+      [steelMat, steelMat, steelMat, steelMat, bannerMat, bannerMat]
+    );
+    banner.position.set(-4.5, 8.2, 205);
+    banner.castShadow = true;
+    this.scene.add(banner);
+
+    // 3D Steel Space-Frame Truss above the Gate 2 banner
+    const nodeGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.4, 8);
+    const strutGeo = new THREE.CylinderGeometry(0.08, 0.08, 3.6, 6);
+    for (let x = -16; x <= 7; x += 3.8) {
+      const topNode = new THREE.Mesh(nodeGeo, steelMat);
+      topNode.position.set(x, 13.2, 205);
+      this.scene.add(topNode);
+
+      const botNode = new THREE.Mesh(nodeGeo, steelMat);
+      botNode.position.set(x, 10.6, 205);
+      this.scene.add(botNode);
+
+      const vStrut = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 6), steelMat);
+      vStrut.position.set(x, 11.9, 205);
+      this.scene.add(vStrut);
+
+      if (x + 3.8 <= 7.5) {
+        const dStrut = new THREE.Mesh(strutGeo, steelMat);
+        dStrut.position.set(x + 1.9, 11.9, 205);
+        dStrut.rotation.z = 0.85;
+        this.scene.add(dStrut);
+
+        const hStrut = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.8, 6), steelMat);
+        hStrut.position.set(x + 1.9, 13.2, 205);
+        hStrut.rotation.z = Math.PI / 2;
+        this.scene.add(hStrut);
+      }
+    }
+
+    // Dark green ribbed sliding iron gates (partially open)
+    const leafGeo = new THREE.BoxGeometry(4.8, 3.4, 0.25);
+    const leftLeaf = new THREE.Mesh(leafGeo, gateIronMat);
+    leftLeaf.position.set(-14.2, 1.7, 205);
+    leftLeaf.castShadow = true;
+    this.scene.add(leftLeaf);
+
+    const rightLeaf = new THREE.Mesh(leafGeo, gateIronMat);
+    rightLeaf.position.set(5.2, 1.7, 205);
+    rightLeaf.castShadow = true;
+    this.scene.add(rightLeaf);
+
+    // Yellow & black jersey barriers + painted road curbs
+    const barrierMat = new THREE.MeshStandardMaterial({ map: this.curbTex, roughness: 0.7 });
+    [-12.5, 3.5].forEach((bx) => {
+      const barrier = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 0.7), barrierMat);
+      barrier.position.set(bx, 0.55, 208);
+      barrier.castShadow = true;
+      this.scene.add(barrier);
+    });
+
+    const curbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 38), barrierMat);
+    curbLeft.position.set(-11.5, 0.12, 188);
+    this.scene.add(curbLeft);
+    const curbRight = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 38), barrierMat);
+    curbRight.position.set(2.5, 0.12, 188);
+    this.scene.add(curbRight);
 
     // Guardhouse
-    const guard = new THREE.Mesh(new THREE.BoxGeometry(4, 3.2, 3.5), wallMat);
-    guard.position.set(-19.5, 1.6, 202);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(4.5, 3.4, 3.8), wallMat);
+    guard.position.set(-19.5, 1.7, 202);
     guard.castShadow = true;
     this.scene.add(guard);
 
-    // Main Gate Signboard
-    this._createSignboard('THE UNIVERSITY OF LAHORE · MAIN CAMPUS', -6, 8.8, 206.3, 0, '#064e3b', '#34d399', 14, 2.0);
-    this.labelAnchors.push({ name: 'Main Gate (South Entrance)', pos: new THREE.Vector3(-6, 11.5, 205) });
+    this.labelAnchors.push({ name: 'Gate No. 2 (Main Entrance)', pos: new THREE.Vector3(-4.5, 14.5, 205) });
   }
 
   _buildBuildings(buildings) {
@@ -499,6 +568,11 @@ export class CampusBuilder {
         this.scene.add(sky);
       }
 
+      // 3D Protruding Concrete Pilasters, Horizontal Cornice Ledges & Roof Parapet
+      if (b.roofStyle !== 'mosque' && b.height >= 12) {
+        this._addBuilding3DTrim(cx, cz, w, d, b.height);
+      }
+
       // Physical Signboard in front of named buildings
       if (b.signText) {
         this._createSignboard(b.signText, cx, 3.6, maxZ + 0.6, 0);
@@ -514,6 +588,100 @@ export class CampusBuilder {
 
     // Arched Skybridge Corridor beside Engineering Block (from UOL ref 08)
     this._buildArchedSkybridge(-140, -18);
+    // Double-Height Arched Glass Canopy Entrance at Engineering & Library (refs 15, 16)
+    this._buildArchedEntranceCanopy(-144, -18, Math.PI / 2);
+    this._buildArchedEntranceCanopy(78, 32, -Math.PI / 2);
+    // Rock Climbing Wall on CS Department East Wing (ref 17)
+    this._buildClimbingWall(108.5, -67);
+    // Campus Clock Tower & Marigold Flowerbed Roundabout in front of Admin Block (ref 14)
+    this._buildClockTowerRoundabout(-18, 114);
+  }
+
+  _addBuilding3DTrim(cx, cz, w, d, h) {
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.75 });
+    // Roof parapet rim
+    const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.75, d + 0.6), trimMat);
+    parapet.position.set(cx, h + 0.25, cz);
+    this.scene.add(parapet);
+
+    // Protruding vertical concrete pilasters on front & back
+    const step = Math.max(8, Math.floor(w / 4));
+    for (let x = cx - w / 2 + 2; x <= cx + w / 2 - 2; x += step) {
+      const pilF = new THREE.Mesh(new THREE.BoxGeometry(0.65, h, 0.45), trimMat);
+      pilF.position.set(x, h / 2, cz + d / 2 + 0.15);
+      this.scene.add(pilF);
+    }
+  }
+
+  _buildArchedEntranceCanopy(x, z, rotY) {
+    const group = new THREE.Group();
+    const archMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.6 });
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.45,
+      metalness: 0.5,
+      roughness: 0.1,
+    });
+    [-2.8, 2.8].forEach((ox) => {
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.35, 8, 16, Math.PI / 2), archMat);
+      arch.position.set(ox, 4.2, 0);
+      arch.rotation.y = Math.PI / 2;
+      group.add(arch);
+    });
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.18, 5.5), glassMat);
+    canopy.position.set(0, 4.2, 2.8);
+    group.add(canopy);
+
+    group.position.set(x, 0, z);
+    group.rotation.y = rotY;
+    this.scene.add(group);
+  }
+
+  _buildClimbingWall(x, z) {
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(0.6, 15, 9),
+      new THREE.MeshStandardMaterial({ map: this.climbTex, roughness: 0.7 })
+    );
+    wall.position.set(x, 7.5, z);
+    wall.castShadow = true;
+    this.scene.add(wall);
+
+    const crest = new THREE.Mesh(
+      new THREE.BoxGeometry(0.4, 3.2, 3.2),
+      new THREE.MeshStandardMaterial({ map: this.uolCrestTex, roughness: 0.35 })
+    );
+    crest.position.set(x + 0.1, 16.5, z);
+    this.scene.add(crest);
+  }
+
+  _buildClockTowerRoundabout(cx, cz) {
+    const bedMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.9 });
+    const flowerMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.8 });
+    const bed = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.8, 0.45, 20), bedMat);
+    bed.position.set(cx, 0.22, cz);
+    this.scene.add(bed);
+
+    const flowers = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.65, 6, 20), flowerMat);
+    flowers.rotation.x = Math.PI / 2;
+    flowers.position.set(cx, 0.48, cz);
+    this.scene.add(flowers);
+
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x064e3b, metalness: 0.5, roughness: 0.4 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 6.2, 10), poleMat);
+    pole.position.set(cx, 3.1, cz);
+    pole.castShadow = true;
+    this.scene.add(pole);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), poleMat);
+    head.position.set(cx, 6.4, cz);
+    this.scene.add(head);
+
+    const faceMat = new THREE.MeshStandardMaterial({ map: this.clockTex, emissive: 0xfef3c7, emissiveIntensity: 0.2 });
+    this._lampEmissives.push(faceMat);
+    const face = new THREE.Mesh(new THREE.BoxGeometry(1.46, 1.1, 1.1), faceMat);
+    face.position.set(cx, 6.4, cz);
+    this.scene.add(face);
   }
 
   _buildUolMosqueDetails(cx, cz, w, d, h) {

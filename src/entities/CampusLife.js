@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createUolBusTexture } from '../world/ProceduralTextures.js';
 
 export class CampusLife {
   constructor(scene, audioEngine, onToast) {
@@ -43,22 +44,59 @@ export class CampusLife {
       { path: socaStreet, t: 0.65, speed: 18, color: 0xf59e0b, isShuttle: false },
     ];
 
+    const busTex = createUolBusTexture();
+    const busSideMat = new THREE.MeshStandardMaterial({ map: busTex, roughness: 0.4 });
+    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+    const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.28, 10);
+    wheelGeo.rotateZ(Math.PI / 2);
+
     for (const cfg of configs) {
       const g = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(cfg.isShuttle ? 2.2 : 1.8, cfg.isShuttle ? 1.8 : 0.95, cfg.isShuttle ? 5.2 : 3.6),
-        new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.4, metalness: 0.2 })
-      );
-      body.position.y = cfg.isShuttle ? 1.1 : 0.7;
-      body.castShadow = true;
-      g.add(body);
+      if (cfg.isShuttle) {
+        const busWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(2.4, 2.2, 6.8),
+          [busSideMat, busSideMat, busWhite, busWhite, busWhite, busWhite]
+        );
+        body.position.y = 1.45;
+        body.castShadow = true;
+        g.add(body);
 
-      const cabin = new THREE.Mesh(
-        new THREE.BoxGeometry(1.6, 0.7, 2.0),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.2 })
-      );
-      cabin.position.y = cfg.isShuttle ? 1.3 : 1.35;
-      if (!cfg.isShuttle) g.add(cabin);
+        const windshield = new THREE.Mesh(
+          new THREE.BoxGeometry(2.1, 0.9, 0.1),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.15 })
+        );
+        windshield.position.set(0, 1.85, 3.42);
+        g.add(windshield);
+
+        [[-1.15, 2.0], [1.15, 2.0], [-1.15, -2.0], [1.15, -2.0]].forEach(([wx, wz]) => {
+          const w = new THREE.Mesh(wheelGeo, wheelMat);
+          w.position.set(wx, 0.42, wz);
+          g.add(w);
+        });
+      } else {
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(1.85, 0.85, 3.9),
+          new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.35, metalness: 0.25 })
+        );
+        body.position.y = 0.7;
+        body.castShadow = true;
+        g.add(body);
+
+        const cabin = new THREE.Mesh(
+          new THREE.BoxGeometry(1.6, 0.68, 2.1),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.15 })
+        );
+        cabin.position.y = 1.35;
+        g.add(cabin);
+
+        [[-0.92, 1.2], [0.92, 1.2], [-0.92, -1.2], [0.92, -1.2]].forEach(([wx, wz]) => {
+          const w = new THREE.Mesh(wheelGeo, wheelMat);
+          w.position.set(wx, 0.35, wz);
+          w.scale.setScalar(0.8);
+          g.add(w);
+        });
+      }
 
       this.scene.add(g);
       this.vehicles.push({ mesh: g, path: cfg.path, progress: cfg.t, speed: cfg.speed });

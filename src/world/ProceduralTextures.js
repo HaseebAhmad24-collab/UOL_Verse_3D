@@ -190,6 +190,149 @@ export function createUolCrestSignTexture() {
   return tex;
 }
 
+// Gate No. 2 White Banner with Green Minar Crest & Typography (from UOL ref 13)
+export function createGate2BannerTexture() {
+  const c = makeCanvas(1024, 192);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, 1024, 192);
+
+  // Subtle top/bottom trim
+  ctx.fillStyle = '#0f766e';
+  ctx.fillRect(0, 0, 1024, 8);
+  ctx.fillRect(0, 184, 1024, 8);
+
+  // Circular Minar-e-Pakistan crest on left
+  ctx.beginPath();
+  ctx.arc(145, 96, 62, 0, Math.PI * 2);
+  ctx.strokeStyle = '#047857';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.fillStyle = '#047857';
+  ctx.fillRect(140, 48, 10, 78);
+  ctx.beginPath();
+  ctx.arc(145, 118, 24, 0, Math.PI, true);
+  ctx.stroke();
+
+  // Bold Emerald Green Typography
+  ctx.fillStyle = '#047857';
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 28px Inter, Segoe UI, sans-serif';
+  ctx.fillText('THE', 240, 52);
+  ctx.font = 'bold 42px Inter, Segoe UI, sans-serif';
+  ctx.fillText('UNIVERSITY OF', 240, 100);
+  ctx.font = 'bold 64px Inter, Segoe UI, sans-serif';
+  ctx.fillText('LAHORE', 240, 162);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Geometric Rock Climbing Wall Texture (from UOL ref 17)
+export function createClimbingWallTexture() {
+  const c = makeCanvas(256, 512);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(0, 0, 256, 512);
+
+  const tris = [
+    { pts: [[0, 0], [80, 90], [0, 180]], col: '#ea580c' },
+    { pts: [[0, 180], [80, 90], [80, 270]], col: '#fef3c7' },
+    { pts: [[0, 180], [80, 270], [0, 380]], col: '#c2410c' },
+    { pts: [[0, 380], [80, 270], [80, 512]], col: '#fde68a' },
+    { pts: [[256, 0], [176, 110], [256, 220]], col: '#ea580c' },
+    { pts: [[256, 220], [176, 110], [176, 320]], col: '#fef3c7' },
+    { pts: [[256, 220], [176, 320], [256, 440]], col: '#c2410c' },
+    { pts: [[256, 440], [176, 320], [176, 512]], col: '#fde68a' },
+  ];
+  for (const t of tris) {
+    ctx.beginPath();
+    ctx.moveTo(t.pts[0][0], t.pts[0][1]);
+    ctx.lineTo(t.pts[1][0], t.pts[1][1]);
+    ctx.lineTo(t.pts[2][0], t.pts[2][1]);
+    ctx.closePath();
+    ctx.fillStyle = t.col;
+    ctx.fill();
+  }
+
+  // Climbing holds
+  const holdColors = ['#dc2626', '#2563eb', '#eab308', '#16a34a'];
+  for (let i = 0; i < 65; i++) {
+    ctx.fillStyle = holdColors[i % holdColors.length];
+    ctx.beginPath();
+    ctx.arc(30 + Math.random() * 196, 20 + Math.random() * 470, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// UOL White & Green Campus Bus Livery (from UOL ref 14)
+export function createUolBusTexture() {
+  const c = makeCanvas(512, 192);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, 512, 192);
+
+  // Lime-green lower stripe
+  ctx.fillStyle = '#84cc16';
+  ctx.fillRect(0, 146, 512, 46);
+
+  // Tinted windows row
+  ctx.fillStyle = '#1e293b';
+  for (let x = 24; x < 480; x += 68) {
+    ctx.fillRect(x, 22, 54, 58);
+  }
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 22px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('THE UNIVERSITY OF LAHORE', 256, 122);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function createClockFaceTexture() {
+  const c = makeCanvas(128, 128);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fef3c7';
+  ctx.beginPath();
+  ctx.arc(64, 64, 60, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#78350f';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(64, 64); ctx.lineTo(64, 26); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(64, 64); ctx.lineTo(94, 64); ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function createYellowBlackCurbTexture() {
+  const c = makeCanvas(128, 32);
+  const ctx = c.getContext('2d');
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#facc15' : '#1e293b';
+    ctx.fillRect(i * 32, 0, 32, 32);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(16, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export function createGrassTexture() {
   const c = makeCanvas(256, 256);
   const ctx = c.getContext('2d');
