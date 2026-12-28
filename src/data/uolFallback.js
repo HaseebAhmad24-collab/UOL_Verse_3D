@@ -35,8 +35,8 @@ export function getCampusLandmarkBuildings() {
       signText: 'ADMINISTRATION BLOCK · UOL',
       category: 'admin',
       height: 18,
-      roofStyle: 'dome',
-      style: 'sandstone',
+      roofStyle: 'curvedUol',
+      style: 'uolBrick',
       polygon: rectPoly(-18, 86, 46, 24),
     },
     {
@@ -46,7 +46,7 @@ export function getCampusLandmarkBuildings() {
       category: 'academic',
       height: 20,
       roofStyle: 'parapet',
-      style: 'brick',
+      style: 'uolBrick',
       polygon: rectPoly(-164, -18, 38, 54),
     },
     {
@@ -56,7 +56,7 @@ export function getCampusLandmarkBuildings() {
       category: 'library',
       height: 15,
       roofStyle: 'skylight',
-      style: 'glass',
+      style: 'granite',
       polygon: rectPoly(96, 32, 34, 30),
     },
     {
@@ -66,7 +66,7 @@ export function getCampusLandmarkBuildings() {
       category: 'cafe',
       height: 8.5,
       roofStyle: 'pitched',
-      style: 'brick',
+      style: 'yellowWing',
       polygon: rectPoly(114, 122, 34, 22),
     },
     {

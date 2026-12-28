@@ -4,6 +4,9 @@ import {
   createGrassTexture,
   createAsphaltTexture,
   createSignboardTexture,
+  createCircularPaverTexture,
+  createStripedTurfTexture,
+  createUolCrestSignTexture,
 } from './ProceduralTextures.js';
 
 export class CampusBuilder {
@@ -22,9 +25,12 @@ export class CampusBuilder {
   _initSharedMaterials() {
     this.grassTex = createGrassTexture();
     this.asphaltTex = createAsphaltTexture();
+    this.paverTex = createCircularPaverTexture();
+    this.turfTex = createStripedTurfTexture();
+    this.uolCrestTex = createUolCrestSignTexture();
 
     this.facadeMats = {};
-    for (const style of ['sandstone', 'brick', 'concrete', 'glass']) {
+    for (const style of ['uolBrick', 'sandstone', 'brick', 'concrete', 'granite', 'yellowWing', 'glass']) {
       const map = createFacadeTexture(style, false);
       const emissiveMap = createFacadeTexture(style, true);
       const mat = new THREE.MeshStandardMaterial({
@@ -93,7 +99,8 @@ export class CampusBuilder {
       const geo = new THREE.ShapeGeometry(shape);
       const isPitch = g.kind === 'pitch';
       const mat = new THREE.MeshStandardMaterial({
-        color: isPitch ? 0x15803d : 0x22c55e,
+        map: isPitch ? this.turfTex : this.grassTex,
+        color: isPitch ? 0xffffff : 0x4ade80,
         roughness: 0.9,
       });
       const mesh = new THREE.Mesh(geo, mat);
@@ -104,6 +111,8 @@ export class CampusBuilder {
 
       if (isPitch) {
         this._buildCricketGroundDetails(g.polygon);
+      } else if (g.id === 'central-lawn') {
+        this._buildCentralGardenAndPergola(g.polygon);
       }
     }
   }
@@ -156,7 +165,92 @@ export class CampusBuilder {
       this.scene.add(head);
     }
 
-    this.labelAnchors.push({ name: 'UOL Cricket Ground', pos: new THREE.Vector3(cx, 10, cz) });
+    // Football goalposts on turf (from UOL ref 02)
+    const goalMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+    [-40, 40].forEach((gz) => {
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 7.2, 8), goalMat);
+      bar.rotation.z = Math.PI / 2;
+      bar.position.set(cx, 2.4, cz + gz);
+      this.scene.add(bar);
+      [-3.6, 3.6].forEach((gx) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.4, 8), goalMat);
+        post.position.set(cx + gx, 1.2, cz + gz);
+        this.scene.add(post);
+      });
+    });
+
+    this.labelAnchors.push({ name: 'UOL Sports Turf & Cricket Ground', pos: new THREE.Vector3(cx, 10, cz) });
+  }
+
+  _buildCentralGardenAndPergola(poly) {
+    let cx = 0, cz = 0;
+    for (const p of poly) { cx += p.x; cz += p.z; }
+    cx /= poly.length;
+    cz /= poly.length;
+
+    // Circular Paver Central Plaza & Radiating Walkways (from UOL refs 06, 10)
+    const paverMat = new THREE.MeshStandardMaterial({ map: this.paverTex, roughness: 0.85 });
+    const plaza = new THREE.Mesh(new THREE.CylinderGeometry(12, 12.5, 0.18, 24), paverMat);
+    plaza.position.set(cx, 0.08, cz);
+    plaza.receiveShadow = true;
+    this.scene.add(plaza);
+
+    const pathNS = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.12, 46), paverMat);
+    pathNS.position.set(cx, 0.06, cz);
+    pathNS.receiveShadow = true;
+    this.scene.add(pathNS);
+
+    const pathEW = new THREE.Mesh(new THREE.BoxGeometry(54, 0.12, 5.5), paverMat);
+    pathEW.position.set(cx, 0.06, cz);
+    pathEW.receiveShadow = true;
+    this.scene.add(pathEW);
+
+    // Tiered Central Fountain (from UOL ref 06)
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd6c3a5, roughness: 0.7 });
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.35 });
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.6, 0.75, 16), stoneMat);
+    basin.position.set(cx, 0.45, cz);
+    this.scene.add(basin);
+
+    const water = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 0.8, 16), waterMat);
+    water.position.set(cx, 0.48, cz);
+    this.scene.add(water);
+
+    const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.2, 1.8, 12), stoneMat);
+    tier2.position.set(cx, 1.2, cz);
+    this.scene.add(tier2);
+
+    // Arched Green Vine Pergola Tunnel (from UOL refs 05, 06)
+    const archMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.4 });
+    const vineMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.9 });
+    for (let z = cz + 10; z <= cz + 24; z += 3.5) {
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.12, 6, 16, Math.PI), archMat);
+      arch.position.set(cx, 2.6, z);
+      this.scene.add(arch);
+
+      const vine = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.25, 5, 14, Math.PI), vineMat);
+      vine.position.set(cx, 2.65, z);
+      this.scene.add(vine);
+    }
+
+    // Blue-Tipped Garden Bollard Lights (from UOL ref 11)
+    const bollardMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, metalness: 0.4 });
+    const tipMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0.25,
+    });
+    this._lampEmissives.push(tipMat);
+
+    [[-10, -10], [10, -10], [-10, 10], [10, 10]].forEach(([bx, bz]) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.6, 0.45), bollardMat);
+      post.position.set(cx + bx, 0.8, cz + bz);
+      this.scene.add(post);
+
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.35, 0.48), tipMat);
+      tip.position.set(cx + bx, 1.75, cz + bz);
+      this.scene.add(tip);
+    });
   }
 
   _buildParkings(parkings) {
@@ -374,8 +468,12 @@ export class CampusBuilder {
 
       this.collision.addBox(minX, maxX, minZ, maxZ, b.name);
 
-      // Distinct Roof Accents
-      if (b.roofStyle === 'dome') {
+      // Distinct Roof Accents & Signature UOL Facades
+      if (b.roofStyle === 'mosque') {
+        this._buildUolMosqueDetails(cx, cz, w, d, b.height);
+      } else if (b.roofStyle === 'curvedUol') {
+        this._buildCurvedUolFacade(cx, maxZ, w, b.height);
+      } else if (b.roofStyle === 'dome') {
         const dome = new THREE.Mesh(
           new THREE.SphereGeometry(Math.min(w, d) * 0.28, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
           new THREE.MeshStandardMaterial({ color: 0x065f46, metalness: 0.3, roughness: 0.4 })
@@ -403,15 +501,98 @@ export class CampusBuilder {
 
       // Physical Signboard in front of named buildings
       if (b.signText) {
-        this._createSignboard(b.signText, cx, 3.6, maxZ + 0.4, 0);
+        this._createSignboard(b.signText, cx, 3.6, maxZ + 0.6, 0);
       }
 
       if (b.name && b.name !== 'Campus Building') {
         this.labelAnchors.push({
           name: b.name,
-          pos: new THREE.Vector3(cx, b.height + 5.5, cz),
+          pos: new THREE.Vector3(cx, b.height + 6.5, cz),
         });
       }
+    }
+
+    // Arched Skybridge Corridor beside Engineering Block (from UOL ref 08)
+    this._buildArchedSkybridge(-140, -18);
+  }
+
+  _buildUolMosqueDetails(cx, cz, w, d, h) {
+    // Signature Light-Blue Lattice Dome (from UOL refs 04, 11)
+    const domeMat = new THREE.MeshStandardMaterial({
+      color: 0x7dd3fc,
+      roughness: 0.35,
+      metalness: 0.25,
+    });
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(Math.min(w, d) * 0.34, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+      domeMat
+    );
+    dome.position.set(cx, h, cz);
+    dome.castShadow = true;
+    this.scene.add(dome);
+
+    // Tall Slender Minaret on the West side
+    const minMat = new THREE.MeshStandardMaterial({ color: 0xe6c79c, roughness: 0.7 });
+    const minaret = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.0, h + 16, 12), minMat);
+    minaret.position.set(cx - w * 0.45, (h + 16) / 2, cz - d * 0.35);
+    minaret.castShadow = true;
+    this.scene.add(minaret);
+
+    const minDome = new THREE.Mesh(
+      new THREE.SphereGeometry(1.65, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+      domeMat
+    );
+    minDome.position.set(cx - w * 0.45, h + 16, cz - d * 0.35);
+    this.scene.add(minDome);
+
+    // Warm Golden Night LED Outline Strips (from UOL ref 11)
+    const ledMat = new THREE.MeshStandardMaterial({
+      color: 0xfef08a,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.15,
+    });
+    this._lampEmissives.push(ledMat);
+
+    const corniceGlow = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.35, d + 0.4), ledMat);
+    corniceGlow.position.set(cx, h + 0.15, cz);
+    this.scene.add(corniceGlow);
+
+    const minRing = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.15, 6, 16), ledMat);
+    minRing.rotation.x = Math.PI / 2;
+    minRing.position.set(cx - w * 0.45, h + 15.8, cz - d * 0.35);
+    this.scene.add(minRing);
+  }
+
+  _buildCurvedUolFacade(cx, maxZ, w, h) {
+    // Curved Red-Brick + White Concrete Ribs + Green UOL Crest (from UOL ref 03)
+    const drum = new THREE.Mesh(
+      new THREE.CylinderGeometry(w * 0.32, w * 0.32, h, 18, 1, false, -Math.PI * 0.45, Math.PI * 0.9),
+      this.facadeMats.uolBrick
+    );
+    drum.position.set(cx, h / 2, maxZ - 3.5);
+    drum.castShadow = true;
+    this.scene.add(drum);
+
+    // Green square UOL Logo Crest above entrance
+    const crest = new THREE.Mesh(
+      new THREE.BoxGeometry(4.4, 4.4, 0.3),
+      new THREE.MeshStandardMaterial({ map: this.uolCrestTex, roughness: 0.35 })
+    );
+    crest.position.set(cx, 6.2, maxZ + w * 0.32 - 3.3);
+    this.scene.add(crest);
+  }
+
+  _buildArchedSkybridge(x, z) {
+    const archMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 });
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(8, 0.6, 26), archMat);
+    deck.position.set(x, 8.5, z);
+    deck.castShadow = true;
+    this.scene.add(deck);
+
+    for (let dz = -10; dz <= 10; dz += 5) {
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(3.8, 0.38, 8, 16, Math.PI), archMat);
+      arch.position.set(x, 8.8, z + dz);
+      this.scene.add(arch);
     }
   }
 

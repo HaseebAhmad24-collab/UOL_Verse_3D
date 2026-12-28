@@ -7,34 +7,50 @@ function makeCanvas(w, h) {
   return c;
 }
 
-export function createFacadeTexture(style = 'sandstone', isEmissive = false) {
+// Authentic UOL Red-Brick + White Concrete Columns + Green-Tinted Windows
+export function createFacadeTexture(style = 'uolBrick', isEmissive = false) {
   const c = makeCanvas(256, 256);
   const ctx = c.getContext('2d');
 
   if (!isEmissive) {
     const baseColors = {
-      sandstone: '#d6c3a5',
-      brick: '#a8523d',
+      uolBrick: '#9e4733',
+      brick: '#a34835',
+      sandstone: '#d8c3a5',
       concrete: '#cbd5e1',
-      glass: '#334155',
+      granite: '#1e242b',
+      yellowWing: '#facc15',
+      glass: '#1e3a4c',
     };
-    ctx.fillStyle = baseColors[style] || '#d6c3a5';
+    ctx.fillStyle = baseColors[style] || '#9e4733';
     ctx.fillRect(0, 0, 256, 256);
 
-    // Subtle material grain / courses
-    if (style === 'brick') {
-      ctx.strokeStyle = 'rgba(60, 20, 12, 0.25)';
+    // Brick courses
+    if (style === 'uolBrick' || style === 'brick') {
+      ctx.strokeStyle = 'rgba(55, 18, 10, 0.35)';
       ctx.lineWidth = 1;
-      for (let y = 0; y < 256; y += 16) {
+      for (let y = 0; y < 256; y += 8) {
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(256, y);
         ctx.stroke();
       }
-    } else if (style === 'concrete' || style === 'sandstone') {
-      ctx.fillStyle = 'rgba(0,0,0,0.03)';
-      for (let i = 0; i < 400; i++) {
-        ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+      // Signature white concrete vertical columns & horizontal floor bands
+      ctx.fillStyle = '#edeae4';
+      for (let x = 0; x < 256; x += 64) {
+        ctx.fillRect(x, 0, 8, 256);
+      }
+      for (let y = 0; y < 256; y += 64) {
+        ctx.fillRect(0, y, 256, 7);
+      }
+    } else if (style === 'yellowWing') {
+      ctx.fillStyle = '#f8fafc';
+      for (let x = 0; x < 256; x += 64) ctx.fillRect(x, 0, 10, 256);
+      for (let y = 0; y < 256; y += 64) ctx.fillRect(0, y, 256, 8);
+    } else if (style === 'granite') {
+      ctx.fillStyle = 'rgba(255,255,255,0.04)';
+      for (let i = 0; i < 300; i++) {
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
       }
     }
   } else {
@@ -55,22 +71,22 @@ export function createFacadeTexture(style = 'sandstone', isEmissive = false) {
       const x = padX + col * (winW + padX);
       const y = padY + r * (winH + padY);
       if (isEmissive) {
-        const lit = Math.random() > 0.25;
-        ctx.fillStyle = lit ? (Math.random() > 0.3 ? '#fde68a' : '#fef3c7') : '#090d14';
+        const lit = Math.random() > 0.28;
+        ctx.fillStyle = lit ? (Math.random() > 0.35 ? '#fde68a' : '#fef3c7') : '#05080f';
         ctx.fillRect(x, y, winW, winH);
       } else {
         const grad = ctx.createLinearGradient(x, y, x, y + winH);
-        if (style === 'glass') {
+        if (style === 'glass' || style === 'granite') {
           grad.addColorStop(0, '#38bdf8');
           grad.addColorStop(1, '#0f172a');
         } else {
-          grad.addColorStop(0, '#1e293b');
-          grad.addColorStop(1, '#0f172a');
+          // UOL signature green-tinted reflective glass
+          grad.addColorStop(0, '#2c6e63');
+          grad.addColorStop(1, '#102a27');
         }
         ctx.fillStyle = grad;
         ctx.fillRect(x, y, winW, winH);
 
-        // Window frame
         ctx.strokeStyle = style === 'glass' ? '#94a3b8' : '#e2e8f0';
         ctx.lineWidth = 2;
         ctx.strokeRect(x, y, winW, winH);
@@ -82,6 +98,95 @@ export function createFacadeTexture(style = 'sandstone', isEmissive = false) {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = isEmissive ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Concentric Red-Brick & Grey Interlocking Paver Pattern (from UOL refs 01, 09, 10)
+export function createCircularPaverTexture() {
+  const c = makeCanvas(256, 256);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#9ca3af';
+  ctx.fillRect(0, 0, 256, 256);
+
+  const cx = 128;
+  const cy = 128;
+  const rings = [
+    { r: 120, color: '#9ca3af' },
+    { r: 102, color: '#a84b38' },
+    { r: 84, color: '#cbd5e1' },
+    { r: 64, color: '#b4533c' },
+    { r: 44, color: '#9ca3af' },
+    { r: 24, color: '#a84b38' },
+  ];
+  for (const ring of rings) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, ring.r, 0, Math.PI * 2);
+    ctx.fillStyle = ring.color;
+    ctx.fill();
+  }
+
+  // Subtle paver grid lines
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 256; i += 16) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 6);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Two-Tone Striped Sports Turf (from UOL ref 02)
+export function createStripedTurfTexture() {
+  const c = makeCanvas(256, 256);
+  const ctx = c.getContext('2d');
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#16a34a' : '#15803d';
+    ctx.fillRect(i * 32, 0, 32, 256);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Green Square UOL Crest Logo (from UOL ref 03)
+export function createUolCrestSignTexture() {
+  const c = makeCanvas(256, 256);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(10, 10, 236, 236);
+
+  // Stylized Minar circle
+  ctx.beginPath();
+  ctx.arc(128, 76, 34, 0, Math.PI * 2);
+  ctx.strokeStyle = '#dcfce7';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = '#dcfce7';
+  ctx.fillRect(124, 50, 8, 48);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 20px Inter, sans-serif';
+  ctx.fillText('THE', 128, 138);
+  ctx.font = 'bold 23px Inter, sans-serif';
+  ctx.fillText('UNIVERSITY OF', 128, 168);
+  ctx.font = 'bold 34px Inter, sans-serif';
+  ctx.fillText('LAHORE', 128, 206);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 

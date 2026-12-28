@@ -4,17 +4,17 @@ import realOsmSnapshot from '../data/uol-osm-real.json';
 
 function inferStyle(tags = {}) {
   const name = (tags.name || '').toLowerCase();
-  if (name.includes('mosque')) return { category: 'mosque', style: 'sandstone', height: 14, roofStyle: 'dome' };
-  if (name.includes('cs')) return { category: 'academic', style: 'glass', height: 18, roofStyle: 'parapet' };
-  if (name.includes('soca')) return { category: 'academic', style: 'brick', height: 15, roofStyle: 'skylight' };
-  if (name.includes('hut') || tags.building === 'shed') return { category: 'cafe', style: 'brick', height: 4.5, roofStyle: 'pitched' };
+  if (name.includes('mosque')) return { category: 'mosque', style: 'sandstone', height: 14, roofStyle: 'mosque' };
+  if (name.includes('cs')) return { category: 'academic', style: 'uolBrick', height: 18, roofStyle: 'parapet' };
+  if (name.includes('soca')) return { category: 'academic', style: 'granite', height: 15, roofStyle: 'skylight' };
+  if (name.includes('hut') || tags.building === 'shed') return { category: 'cafe', style: 'uolBrick', height: 4.5, roofStyle: 'pitched' };
   if (name.includes('hospital') || name.includes('medical')) return { category: 'hospital', style: 'concrete', height: 22, roofStyle: 'parapet' };
-  if (name.includes('library')) return { category: 'library', style: 'glass', height: 15, roofStyle: 'skylight' };
+  if (name.includes('library')) return { category: 'library', style: 'granite', height: 15, roofStyle: 'skylight' };
   const levels = parseInt(tags['building:levels'] || '0', 10);
   const h = parseFloat(tags.height || '0') || (levels > 0 ? levels * 4 : 13);
   return {
     category: 'academic',
-    style: 'sandstone',
+    style: 'uolBrick',
     height: Math.min(Math.max(h, 5), 26),
     roofStyle: 'parapet',
   };
