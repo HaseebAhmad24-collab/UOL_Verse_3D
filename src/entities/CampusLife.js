@@ -22,25 +22,25 @@ export class CampusLife {
   }
 
   _initTraffic() {
-    // Official UOL Masterplan Road Loops: Main Avenue <-> North Loop <-> West Spine
+    // Official UOL Orientation Map Road Loops: Main Boulevard (x=85) <-> West Road (x=-94) <-> Front Drive (z=168)
     const campusLoop = [
-      new THREE.Vector3(0, 0, 176),
-      new THREE.Vector3(0, 0, -168),
-      new THREE.Vector3(-110, 0, -168),
-      new THREE.Vector3(-110, 0, 182),
+      new THREE.Vector3(85, 0, 168),
+      new THREE.Vector3(85, 0, -135),
+      new THREE.Vector3(-94, 0, -135),
+      new THREE.Vector3(-94, 0, 168),
     ];
     const defenceRoad = [
-      new THREE.Vector3(-210, 0, 206),
-      new THREE.Vector3(210, 0, 206),
-      new THREE.Vector3(210, 0, 211),
-      new THREE.Vector3(-210, 0, 211),
+      new THREE.Vector3(-210, 0, 204),
+      new THREE.Vector3(210, 0, 204),
+      new THREE.Vector3(210, 0, 209),
+      new THREE.Vector3(-210, 0, 209),
     ];
 
     const configs = [
-      { path: campusLoop, t: 0.05, speed: 13, color: 0x059669, isShuttle: true },
-      { path: campusLoop, t: 0.55, speed: 16, color: 0x3b82f6, isShuttle: false },
-      { path: defenceRoad, t: 0.1, speed: 22, color: 0xe11d48, isShuttle: false },
-      { path: defenceRoad, t: 0.6, speed: 20, color: 0xf59e0b, isShuttle: false },
+      { path: campusLoop, t: 0.04, speed: 13, color: 0x059669, isShuttle: true },
+      { path: campusLoop, t: 0.52, speed: 16, color: 0x3b82f6, isShuttle: false },
+      { path: defenceRoad, t: 0.12, speed: 22, color: 0xe11d48, isShuttle: false },
+      { path: defenceRoad, t: 0.62, speed: 20, color: 0xf59e0b, isShuttle: false },
     ];
 
     const busTex = createUolBusTexture();
@@ -105,13 +105,13 @@ export class CampusLife {
   _initNPCs() {
     const colors = [0x2563eb, 0xd97706, 0x7c3aed, 0x059669, 0xdb2777];
     const routes = [
-      [new THREE.Vector3(-5, 0, 170), new THREE.Vector3(-5, 0, 10)],
-      [new THREE.Vector3(5, 0, 10), new THREE.Vector3(5, 0, 170)],
-      [new THREE.Vector3(12, 0, 20), new THREE.Vector3(28, 0, 20)],
-      [new THREE.Vector3(12, 0, -48), new THREE.Vector3(24, 0, -48)],
-      [new THREE.Vector3(8, 0, -20), new THREE.Vector3(8, 0, -110)],
-      [new THREE.Vector3(-18, 0, 130), new THREE.Vector3(-75, 0, 130)],
-      [new THREE.Vector3(50, 0, 120), new THREE.Vector3(115, 0, 120)],
+      [new THREE.Vector3(78, 0, 165), new THREE.Vector3(78, 0, -20)],
+      [new THREE.Vector3(92, 0, -20), new THREE.Vector3(92, 0, 165)],
+      [new THREE.Vector3(-10, 0, 164), new THREE.Vector3(55, 0, 164)],
+      [new THREE.Vector3(-58, 0, 38), new THREE.Vector3(-88, 0, 38)],
+      [new THREE.Vector3(-100, 0, 150), new THREE.Vector3(-100, 0, 40)],
+      [new THREE.Vector3(-125, 0, 130), new THREE.Vector3(-125, 0, 60)],
+      [new THREE.Vector3(38, 0, 30), new THREE.Vector3(-22, 0, 30)],
     ];
 
     for (let i = 0; i < 14; i++) {
@@ -142,8 +142,8 @@ export class CampusLife {
 
   _initCoins() {
     const spots = [
-      [0, 175], [18, 18], [14, -48], [54, -82],
-      [94, -45], [-54, 22], [-14, -64], [82, 118],
+      [85, 175], [-125, 175], [-10, 164], [52, 118],
+      [-58, 38], [38, 24], [-44, -76], [-118, -46],
     ];
     const geo = new THREE.OctahedronGeometry(0.75, 0);
     const mat = new THREE.MeshStandardMaterial({
@@ -221,15 +221,15 @@ export class CampusLife {
         this.missionStage = 0;
         this.onToast?.('Time up! Try the Campus Challenge again.');
       } else if (this.missionStage === 1) {
-        // Student Parking around (-94, 148)
-        if (Math.hypot(playerPos.x + 94, playerPos.z - 148) < 26) {
+        // Student Parking around (114, 146)
+        if (Math.hypot(playerPos.x - 114, playerPos.z - 146) < 28) {
           this.missionStage = 2;
           this.audio.playChime();
-          this.onToast?.('Parking reached! Now head to CS & Engineering Wing!');
+          this.onToast?.('Parking reached! Now head to Engineering Block-2!');
         }
       } else if (this.missionStage === 2) {
-        // CS & Engineering Wing around (54, -108)
-        if (Math.hypot(playerPos.x - 54, playerPos.z + 108) < 34) {
+        // Engineering Block-2 around (38, -4)
+        if (Math.hypot(playerPos.x - 38, playerPos.z + 4) < 34) {
           this.missionActive = false;
           this.missionStage = 0;
           this.audio.playChime();

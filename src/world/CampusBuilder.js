@@ -385,10 +385,11 @@ export class CampusBuilder {
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xd6c3a5, roughness: 0.85 });
     const capMat = new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.7 });
 
-    // Campus perimeter walls enclosing Masterplan (Gate No. 2 opening at x in [-10, 10], z = 192)
+    // Campus perimeter walls enclosing Official Orientation Map (Main Gate-1 at x=-125, Gate-2 at x=85, z=192)
     const walls = [
-      { x: -105, z: 192, w: 190, d: 1.2 },
-      { x: 105, z: 192, w: 190, d: 1.2 },
+      { x: -168, z: 192, w: 64, d: 1.2 },
+      { x: -20, z: 192, w: 188, d: 1.2 },
+      { x: 148, z: 192, w: 104, d: 1.2 },
       { x: 0, z: -195, w: 400, d: 1.2 },
       { x: -200, z: -1.5, w: 1.2, d: 388 },
       { x: 200, z: -1.5, w: 1.2, d: 388 },
@@ -408,12 +409,16 @@ export class CampusBuilder {
       this.collision.addBox(w.x - w.w / 2, w.x + w.w / 2, w.z - w.d / 2, w.z + w.d / 2, 'Boundary Wall');
     }
 
-    // Authentic UOL Gate No. 2 (from UOL ref 13) centered on Main Avenue at (0, 192)
+    // 27 - Main Gate-1 (Park Side) at (-125, 192)
+    this._createSignboard('27 · MAIN GATE-1 · UOL', -125, 6.2, 192, 0, '#064e3b', '#34d399', 16, 2.4);
+    this.labelAnchors.push({ name: '27 · Main Gate-1', pos: new THREE.Vector3(-125, 9.5, 192) });
+
+    // 28 - Authentic UOL Gate No. 2 (from UOL ref 13) on Main Boulevard at (85, 192)
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
     const gateIronMat = new THREE.MeshStandardMaterial({ color: 0x14532d, metalness: 0.4, roughness: 0.6 });
 
     const colGeo = new THREE.CylinderGeometry(0.45, 0.5, 9.5, 12);
-    [[-11.5, 192], [-8.5, 192], [8.5, 192], [11.5, 192]].forEach(([px, pz]) => {
+    [[73.5, 192], [76.5, 192], [93.5, 192], [96.5, 192]].forEach(([px, pz]) => {
       const col = new THREE.Mesh(colGeo, steelMat);
       col.position.set(px, 4.75, pz);
       col.castShadow = true;
@@ -425,13 +430,13 @@ export class CampusBuilder {
       new THREE.BoxGeometry(25, 4.2, 0.5),
       [steelMat, steelMat, steelMat, steelMat, bannerMat, bannerMat]
     );
-    banner.position.set(0, 8.2, 192);
+    banner.position.set(85, 8.2, 192);
     banner.castShadow = true;
     this.scene.add(banner);
 
     const nodeGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.4, 8);
     const strutGeo = new THREE.CylinderGeometry(0.08, 0.08, 3.6, 6);
-    for (let x = -11.5; x <= 11.5; x += 3.8) {
+    for (let x = 73.5; x <= 96.5; x += 3.8) {
       const topNode = new THREE.Mesh(nodeGeo, steelMat);
       topNode.position.set(x, 13.2, 192);
       this.scene.add(topNode);
@@ -444,7 +449,7 @@ export class CampusBuilder {
       vStrut.position.set(x, 11.9, 192);
       this.scene.add(vStrut);
 
-      if (x + 3.8 <= 12) {
+      if (x + 3.8 <= 97) {
         const dStrut = new THREE.Mesh(strutGeo, steelMat);
         dStrut.position.set(x + 1.9, 11.9, 192);
         dStrut.rotation.z = 0.85;
@@ -459,36 +464,36 @@ export class CampusBuilder {
 
     const leafGeo = new THREE.BoxGeometry(4.8, 3.4, 0.25);
     const leftLeaf = new THREE.Mesh(leafGeo, gateIronMat);
-    leftLeaf.position.set(-9.5, 1.7, 192);
+    leftLeaf.position.set(75.5, 1.7, 192);
     leftLeaf.castShadow = true;
     this.scene.add(leftLeaf);
 
     const rightLeaf = new THREE.Mesh(leafGeo, gateIronMat);
-    rightLeaf.position.set(9.5, 1.7, 192);
+    rightLeaf.position.set(94.5, 1.7, 192);
     rightLeaf.castShadow = true;
     this.scene.add(rightLeaf);
 
     const barrierMat = new THREE.MeshStandardMaterial({ map: this.curbTex, roughness: 0.7 });
-    [-6.5, 6.5].forEach((bx) => {
+    [78.5, 91.5].forEach((bx) => {
       const barrier = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 0.7), barrierMat);
       barrier.position.set(bx, 0.55, 196);
       barrier.castShadow = true;
       this.scene.add(barrier);
     });
 
-    const curbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 340), barrierMat);
-    curbLeft.position.set(-7.5, 0.12, 22);
+    const curbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 290), barrierMat);
+    curbLeft.position.set(77.5, 0.12, 42);
     this.scene.add(curbLeft);
-    const curbRight = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 340), barrierMat);
-    curbRight.position.set(7.5, 0.12, 22);
+    const curbRight = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 290), barrierMat);
+    curbRight.position.set(92.5, 0.12, 42);
     this.scene.add(curbRight);
 
     const guard = new THREE.Mesh(new THREE.BoxGeometry(4.5, 3.4, 3.8), wallMat);
-    guard.position.set(-15.5, 1.7, 189);
+    guard.position.set(69.5, 1.7, 189);
     guard.castShadow = true;
     this.scene.add(guard);
 
-    this.labelAnchors.push({ name: 'Gate No. 2 (Main Entrance)', pos: new THREE.Vector3(0, 14.5, 192) });
+    this.labelAnchors.push({ name: '28 · Hostel Gate-2 (Main Blvd)', pos: new THREE.Vector3(85, 14.5, 192) });
   }
 
   _buildBuildings(buildings) {
@@ -608,30 +613,30 @@ export class CampusBuilder {
       }
     }
 
-    // Arched Skybridge Corridor inside Academic Courtyard (from UOL ref 08)
-    this._buildArchedSkybridge(84, -48);
-    // Double-Height Arched Glass Canopy Entrance at Main Academic Complex facing Main Avenue (refs 15, 16, 27)
-    this._buildArchedEntranceCanopy(22, -48, -Math.PI / 2);
-    // Night Wall-Washer Spotlights & Vertical Hanging UOL Banners on Main Complex West Facade (ref 20)
-    this._buildNightWallWashersAndBanners(23.5, -48, 38, 22);
-    // Rock Climbing Wall on SOCA / Sports Wing (ref 17)
-    this._buildClimbingWall(-123.5, 148);
-    // Campus Clock Tower & Marigold Flowerbed Roundabout at North end of Main Avenue (ref 14, 23)
-    this._buildClockTowerRoundabout(0, -168);
+    // Arched Skybridge Corridor inside Academic Courtyard (LBS <-> Pharmacy)
+    this._buildArchedSkybridge(10, 62);
+    // Double-Height Arched Glass Canopy Entrance at Engineering Block-2 facing Main Blvd
+    this._buildArchedEntranceCanopy(63, -4, Math.PI / 2);
+    // Night Wall-Washer Spotlights & Vertical Hanging UOL Banners on Engineering Block-2 East Facade
+    this._buildNightWallWashersAndBanners(62.5, -4, 38, 22);
+    // Rock Climbing Wall on A.H.S. Tower (22)
+    this._buildClimbingWall(-49.5, -142);
+    // Campus Clock Tower & Marigold Flowerbed Roundabout at North end of Main Boulevard
+    this._buildClockTowerRoundabout(85, -135);
   }
 
   _buildSportsBleachers() {
-    // Long white covered grandstand along Main Avenue edge of Sports Turf (refs 22, 23, 24)
+    // Red perimeter running track border & covered grandstand beside Sports Ground (23)
     const standMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 });
     const roofMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
-    const base = new THREE.Mesh(new THREE.BoxGeometry(7, 3.2, 108), standMat);
-    base.position.set(-15, 1.6, 22);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(6, 3.0, 56), standMat);
+    base.position.set(-1, 1.5, -76);
     base.castShadow = true;
     this.scene.add(base);
 
-    const canopy = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.35, 110), roofMat);
-    canopy.position.set(-15.5, 6.2, 22);
-    canopy.rotation.z = -0.15;
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.35, 58), roofMat);
+    canopy.position.set(-1.5, 5.8, -76);
+    canopy.rotation.z = 0.15;
     canopy.castShadow = true;
     this.scene.add(canopy);
   }
@@ -867,13 +872,13 @@ export class CampusBuilder {
   }
 
   _buildInstancedFoliageAndLights(roads) {
-    // 1. Palm Trees along Main Boulevard & Defence Road
+    // 1. Palm Trees along Main Boulevard (x=85) & Defence Road
     const palmSpots = [];
-    for (let z = 80; z <= 170; z += 14) {
-      palmSpots.push([-9, z], [9, z]);
+    for (let z = -95; z <= 175; z += 18) {
+      palmSpots.push([75, z], [95, z]);
     }
-    for (let x = -180; x <= 180; x += 22) {
-      if (Math.abs(x) > 16) palmSpots.push([x, 181]);
+    for (let x = -180; x <= 180; x += 24) {
+      if (Math.abs(x - 85) > 16 && Math.abs(x + 125) > 14) palmSpots.push([x, 195]);
     }
 
     const trunkGeo = new THREE.CylinderGeometry(0.22, 0.38, 7.5, 6);
