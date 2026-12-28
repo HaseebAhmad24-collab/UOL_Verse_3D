@@ -1,28 +1,26 @@
 import { latLonToLocal } from './GeoProjection.js';
-import { getFallbackCampusData } from '../data/uolFallback.js';
-
-const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
-const BBOX = '31.3855,74.2365,31.3935,74.2465';
+import { getCampusLandmarkBuildings, getCampusGreensAndParkings } from '../data/uolFallback.js';
+import realOsmSnapshot from '../data/uol-osm-real.json';
 
 function inferStyle(tags = {}) {
   const name = (tags.name || '').toLowerCase();
+  if (name.includes('mosque')) return { category: 'mosque', style: 'sandstone', height: 14, roofStyle: 'dome' };
+  if (name.includes('cs')) return { category: 'academic', style: 'glass', height: 18, roofStyle: 'parapet' };
+  if (name.includes('soca')) return { category: 'academic', style: 'brick', height: 15, roofStyle: 'skylight' };
+  if (name.includes('hut') || tags.building === 'shed') return { category: 'cafe', style: 'brick', height: 4.5, roofStyle: 'pitched' };
   if (name.includes('hospital') || name.includes('medical')) return { category: 'hospital', style: 'concrete', height: 22, roofStyle: 'parapet' };
   if (name.includes('library')) return { category: 'library', style: 'glass', height: 15, roofStyle: 'skylight' };
-  if (name.includes('cafe') || name.includes('food')) return { category: 'cafe', style: 'brick', height: 8.5, roofStyle: 'pitched' };
-  if (name.includes('auditorium') || name.includes('hall')) return { category: 'auditorium', style: 'sandstone', height: 14, roofStyle: 'pitched' };
-  if (name.includes('admin')) return { category: 'admin', style: 'sandstone', height: 18, roofStyle: 'dome' };
   const levels = parseInt(tags['building:levels'] || '0', 10);
-  const h = parseFloat(tags.height || '0') || (levels > 0 ? levels * 4 : 12 + Math.random() * 8);
-  const styles = ['sandstone', 'brick', 'concrete', 'glass'];
+  const h = parseFloat(tags.height || '0') || (levels > 0 ? levels * 4 : 13);
   return {
     category: 'academic',
-    style: styles[Math.floor(Math.random() * styles.length)],
-    height: Math.min(Math.max(h, 7), 28),
+    style: 'sandstone',
+    height: Math.min(Math.max(h, 5), 26),
     roofStyle: 'parapet',
   };
 }
 
-function parseOverpassResponse(data) {
+function parseOsmData(data) {
   const nodes = new Map();
   for (const el of data.elements || []) {
     if (el.type === 'node') {
@@ -51,11 +49,15 @@ function parseOverpassResponse(data) {
         polygon: pts.slice(0, -1),
       });
     } else if (tags.highway) {
-      const isMain = ['primary', 'secondary', 'tertiary', 'unclassified'].includes(tags.highway);
+      const nearCampus = pts.some((p) => Math.abs(p.x) < 420 && Math.abs(p.z) < 360);
+      if (!nearCampus) continue;
+
+      const isMain = ['primary', 'secondary', 'tertiary'].includes(tags.highway);
+      const width = tags.highway === 'steps' ? 3.5 : isMain ? 10 : 6.5;
       roads.push({
         id: `osm-r-${el.id}`,
         name: tags.name || 'Campus Road',
-        width: isMain ? 10 : 6.5,
+        width,
         isMain,
         points: pts,
       });
@@ -79,42 +81,17 @@ function parseOverpassResponse(data) {
 }
 
 export async function loadCampusMapData(onProgress) {
-  const fallback = getFallbackCampusData();
-  onProgress?.(25, 'Connecting to OpenStreetMap (UOL Defence Road)...');
+  onProgress?.(45, 'Loading real UOL OpenStreetMap geometry...');
+  const parsed = parseOsmData(realOsmSnapshot);
+  const landmarks = getCampusLandmarkBuildings();
+  const { greens, parkings } = getCampusGreensAndParkings();
 
-  try {
-    const query = `[out:json][timeout:6];(way["building"](${BBOX});way["highway"](${BBOX});way["amenity"="parking"](${BBOX});way["leisure"](${BBOX});way["landuse"="grass"](${BBOX}););(._;>;);out body;`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-
-    const res = await fetch(OVERPASS_URL, {
-      method: 'POST',
-      body: `data=${encodeURIComponent(query)}`,
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    onProgress?.(60, 'Parsing real-world OSM geometry...');
-    const json = await res.json();
-    const parsed = parseOverpassResponse(json);
-
-    // If OSM has solid coverage, merge iconic UOL landmarks/signboards; otherwise use rich fallback
-    if (parsed.buildings.length >= 6 && parsed.roads.length >= 4) {
-      onProgress?.(85, 'Enhancing UOL landmarks & textures...');
-      return {
-        source: `Live OpenStreetMap (${parsed.buildings.length} buildings, ${parsed.roads.length} roads)`,
-        buildings: [...fallback.buildings, ...parsed.buildings.slice(0, 18)],
-        roads: [...fallback.roads, ...parsed.roads.slice(0, 20)],
-        greens: parsed.greens.length ? [...fallback.greens, ...parsed.greens] : fallback.greens,
-        parkings: parsed.parkings.length ? [...fallback.parkings, ...parsed.parkings] : fallback.parkings,
-      };
-    }
-  } catch {
-    // Graceful offline / timeout fallback
-  }
-
-  onProgress?.(85, 'Loaded bundled UOL Main Campus layout...');
-  return fallback;
+  onProgress?.(85, 'Aligning UOL buildings & road network...');
+  return {
+    source: `Real UOL OSM (${parsed.roads.length} roads, ${parsed.buildings.length} OSM + ${landmarks.length} campus blocks)`,
+    buildings: [...parsed.buildings, ...landmarks],
+    roads: parsed.roads,
+    greens: [...greens, ...parsed.greens],
+    parkings: [...parkings, ...parsed.parkings],
+  };
 }

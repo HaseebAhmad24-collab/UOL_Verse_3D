@@ -1,5 +1,5 @@
 export const CAMPUS_ORIGIN = {
-  lat: 31.3895,
+  lat: 31.3915,
   lon: 74.2414,
 };
 

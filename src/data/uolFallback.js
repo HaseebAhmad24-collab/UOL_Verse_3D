@@ -1,17 +1,18 @@
-// Authentic UOL Main Campus (Defence Road, Lahore) fallback layout in local meters
-// Used automatically if Overpass API is offline or returns sparse tags,
-// and merged for iconic UOL landmarks, signboards, and teleport spots.
+// UOL Main Campus (Defence Road, Lahore) — Aligned to real OpenStreetMap roads & buildings
+// Origin: 31.3915, 74.2414 (UOL Mosque / Central Campus)
 
 export const UOL_TELEPORT_SPOTS = [
-  { id: 'main-gate', name: 'Main Gate (Defence Rd)', x: 0, z: 168, yaw: Math.PI },
-  { id: 'admin', name: 'Admin Block', x: 0, z: 58, yaw: Math.PI },
-  { id: 'cs-eng', name: 'Engineering & CS Block', x: -72, z: -12, yaw: Math.PI * 0.5 },
-  { id: 'library', name: 'Central Library', x: 56, z: -16, yaw: -Math.PI * 0.5 },
-  { id: 'cafeteria', name: 'Cafeteria / Food Court', x: 74, z: 52, yaw: -Math.PI * 0.6 },
-  { id: 'auditorium', name: 'UOL Auditorium', x: -64, z: -96, yaw: 0 },
-  { id: 'cricket', name: 'Cricket Ground', x: 118, z: -98, yaw: -Math.PI * 0.5 },
-  { id: 'hospital', name: 'UOL Teaching Hospital', x: -135, z: 42, yaw: Math.PI * 0.5 },
-  { id: 'parking', name: 'Student Parking', x: 96, z: 132, yaw: Math.PI },
+  { id: 'main-gate', name: 'Main Gate (South Entrance)', x: -6, z: 196, yaw: Math.PI },
+  { id: 'mosque', name: 'UOL Mosque', x: 0, z: 32, yaw: Math.PI },
+  { id: 'cs-dept', name: 'CS Department', x: 88, z: -26, yaw: Math.PI },
+  { id: 'soca', name: 'SOCA (Creative Arts)', x: 156, z: -30, yaw: Math.PI },
+  { id: 'admin', name: 'Admin Block', x: -16, z: 112, yaw: Math.PI },
+  { id: 'engineering', name: 'Engineering Wing', x: -150, z: -15, yaw: Math.PI * 0.5 },
+  { id: 'library', name: 'Central Library', x: 96, z: 32, yaw: -Math.PI * 0.5 },
+  { id: 'cafeteria', name: 'Cafeteria / Food Court', x: 108, z: 122, yaw: -Math.PI * 0.5 },
+  { id: 'cricket', name: 'Cricket Ground', x: 185, z: 25, yaw: -Math.PI * 0.5 },
+  { id: 'hospital', name: 'UOL Teaching Hospital', x: -195, z: 85, yaw: Math.PI * 0.5 },
+  { id: 'parking', name: 'Student Parking', x: 55, z: 150, yaw: Math.PI },
 ];
 
 function rectPoly(cx, cz, w, d) {
@@ -25,8 +26,9 @@ function rectPoly(cx, cz, w, d) {
   ];
 }
 
-export function getFallbackCampusData() {
-  const buildings = [
+// Supplemental UOL campus blocks placed strictly inside real OSM road blocks
+export function getCampusLandmarkBuildings() {
+  return [
     {
       id: 'uol-admin',
       name: 'Admin Block',
@@ -35,27 +37,17 @@ export function getFallbackCampusData() {
       height: 18,
       roofStyle: 'dome',
       style: 'sandstone',
-      polygon: rectPoly(0, 34, 48, 22),
+      polygon: rectPoly(-18, 86, 46, 24),
     },
     {
-      id: 'uol-eng-cs',
-      name: 'Engineering & CS Block',
-      signText: 'DEPARTMENT OF CS & ENGINEERING',
+      id: 'uol-eng-block',
+      name: 'Engineering Block',
+      signText: 'FACULTY OF ENGINEERING & TECHNOLOGY',
       category: 'academic',
       height: 20,
       roofStyle: 'parapet',
       style: 'brick',
-      polygon: rectPoly(-88, -14, 38, 52),
-    },
-    {
-      id: 'uol-eng-wing2',
-      name: 'Software & AI Wing',
-      signText: 'SCHOOL OF SYSTEMS & TECHNOLOGY',
-      category: 'academic',
-      height: 16,
-      roofStyle: 'parapet',
-      style: 'concrete',
-      polygon: rectPoly(-86, -68, 34, 28),
+      polygon: rectPoly(-164, -18, 38, 54),
     },
     {
       id: 'uol-library',
@@ -65,7 +57,7 @@ export function getFallbackCampusData() {
       height: 15,
       roofStyle: 'skylight',
       style: 'glass',
-      polygon: rectPoly(68, -20, 34, 30),
+      polygon: rectPoly(96, 32, 34, 30),
     },
     {
       id: 'uol-cafeteria',
@@ -75,7 +67,7 @@ export function getFallbackCampusData() {
       height: 8.5,
       roofStyle: 'pitched',
       style: 'brick',
-      polygon: rectPoly(82, 46, 32, 22),
+      polygon: rectPoly(114, 122, 34, 22),
     },
     {
       id: 'uol-auditorium',
@@ -85,7 +77,7 @@ export function getFallbackCampusData() {
       height: 14,
       roofStyle: 'pitched',
       style: 'sandstone',
-      polygon: rectPoly(-52, -124, 46, 30),
+      polygon: rectPoly(-56, -158, 42, 26),
     },
     {
       id: 'uol-hospital',
@@ -95,146 +87,38 @@ export function getFallbackCampusData() {
       height: 24,
       roofStyle: 'parapet',
       style: 'concrete',
-      polygon: rectPoly(-155, 48, 44, 62),
-    },
-    {
-      id: 'uol-pharmacy',
-      name: 'Pharmacy & Allied Health',
-      signText: 'FACULTY OF ALLIED HEALTH SCIENCES',
-      category: 'academic',
-      height: 15,
-      roofStyle: 'parapet',
-      style: 'sandstone',
-      polygon: rectPoly(-152, -26, 34, 38),
-    },
-    {
-      id: 'uol-business',
-      name: 'Lahore Business School',
-      signText: 'LAHORE BUSINESS SCHOOL (LBS)',
-      category: 'academic',
-      height: 16,
-      roofStyle: 'glass',
-      style: 'glass',
-      polygon: rectPoly(18, -118, 40, 26),
+      polygon: rectPoly(-205, 85, 44, 60),
     },
   ];
+}
 
-  const roads = [
-    // Defence Road (front main road)
-    {
-      id: 'defence-road',
-      name: 'Defence Road',
-      width: 14,
-      isMain: true,
-      points: [
-        { x: -240, z: 192 },
-        { x: 240, z: 192 },
-      ],
-    },
-    // Main Entrance Boulevard
-    {
-      id: 'main-avenue',
-      name: 'UOL Main Boulevard',
-      width: 10,
-      isMain: true,
-      points: [
-        { x: 0, z: 192 },
-        { x: 0, z: 72 },
-      ],
-    },
-    // Central Ring Road
-    {
-      id: 'central-ring',
-      name: 'Campus Ring Road',
-      width: 8.5,
-      isMain: true,
-      points: [
-        { x: -120, z: 72 },
-        { x: 118, z: 72 },
-        { x: 118, z: -78 },
-        { x: -120, z: -78 },
-        { x: -120, z: 72 },
-      ],
-    },
-    // Cross-campus North Connector
-    {
-      id: 'north-connector',
-      name: 'Auditorium Avenue',
-      width: 7.5,
-      isMain: false,
-      points: [
-        { x: -120, z: -78 },
-        { x: -120, z: -148 },
-        { x: 58, z: -148 },
-        { x: 58, z: -78 },
-      ],
-    },
-    // Hospital Link Road
-    {
-      id: 'hospital-link',
-      name: 'Hospital Access Road',
-      width: 8,
-      isMain: false,
-      points: [
-        { x: -120, z: 18 },
-        { x: -188, z: 18 },
-        { x: -188, z: 152 },
-        { x: 0, z: 152 },
-      ],
-    },
-    // Parking Link
-    {
-      id: 'parking-link',
-      name: 'Parking Access Lane',
-      width: 7,
-      isMain: false,
-      points: [
-        { x: 0, z: 146 },
-        { x: 118, z: 146 },
-        { x: 118, z: 72 },
-      ],
-    },
-  ];
-
-  const greens = [
-    {
-      id: 'central-lawn',
-      name: 'Central Campus Lawn',
-      kind: 'lawn',
-      polygon: rectPoly(0, -24, 62, 68),
-    },
-    {
-      id: 'front-lawn-west',
-      name: 'Front Garden West',
-      kind: 'lawn',
-      polygon: rectPoly(-56, 112, 76, 46),
-    },
-    {
-      id: 'cricket-ground',
-      name: 'UOL Cricket Ground',
-      kind: 'pitch',
-      polygon: rectPoly(144, -98, 92, 108),
-    },
-  ];
-
-  const parkings = [
-    {
-      id: 'student-parking',
-      name: 'Student Parking',
-      polygon: rectPoly(92, 112, 54, 44),
-    },
-    {
-      id: 'faculty-parking',
-      name: 'Faculty Parking',
-      polygon: rectPoly(48, 112, 26, 40),
-    },
-  ];
-
+export function getCampusGreensAndParkings() {
   return {
-    source: 'UOL Campus Layout (31.3895, 74.2414)',
-    buildings,
-    roads,
-    greens,
-    parkings,
+    greens: [
+      {
+        id: 'central-lawn',
+        name: 'Mosque & Central Lawn',
+        kind: 'lawn',
+        polygon: rectPoly(-18, 38, 54, 42),
+      },
+      {
+        id: 'cricket-ground',
+        name: 'UOL Cricket Ground',
+        kind: 'pitch',
+        polygon: rectPoly(185, 25, 86, 100),
+      },
+    ],
+    parkings: [
+      {
+        id: 'student-parking',
+        name: 'Student Parking',
+        polygon: rectPoly(55, 142, 44, 28),
+      },
+      {
+        id: 'west-parking',
+        name: 'Visitor Parking',
+        polygon: rectPoly(-80, 148, 36, 26),
+      },
+    ],
   };
 }

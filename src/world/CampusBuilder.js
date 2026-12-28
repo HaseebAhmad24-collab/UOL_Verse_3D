@@ -69,7 +69,7 @@ export class CampusBuilder {
   }
 
   _buildGround() {
-    const groundGeo = new THREE.PlaneGeometry(750, 750);
+    const groundGeo = new THREE.PlaneGeometry(1200, 1200);
     const groundMat = new THREE.MeshStandardMaterial({
       map: this.grassTex,
       color: 0x86efac,
@@ -281,17 +281,13 @@ export class CampusBuilder {
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xd6c3a5, roughness: 0.85 });
     const capMat = new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.7 });
 
-    // Campus perimeter walls (with Main Gate opening at x in [-10, 10], z = 176)
+    // Campus perimeter walls enclosing real UOL campus (with Main Gate opening at x in [-16, 4], z = 205)
     const walls = [
-      // South front wall left & right of Main Gate
-      { x: -105, z: 176, w: 190, d: 1.2 },
-      { x: 105, z: 176, w: 190, d: 1.2 },
-      // North back wall
-      { x: 0, z: -175, w: 400, d: 1.2 },
-      // West wall
-      { x: -200, z: 0, w: 1.2, d: 352 },
-      // East wall
-      { x: 200, z: 0, w: 1.2, d: 352 },
+      { x: -133, z: 205, w: 234, d: 1.2 },
+      { x: 127, z: 205, w: 246, d: 1.2 },
+      { x: 0, z: -210, w: 500, d: 1.2 },
+      { x: -250, z: -2.5, w: 1.2, d: 416 },
+      { x: 250, z: -2.5, w: 1.2, d: 416 },
     ];
 
     for (const w of walls) {
@@ -308,32 +304,32 @@ export class CampusBuilder {
       this.collision.addBox(w.x - w.w / 2, w.x + w.w / 2, w.z - w.d / 2, w.z + w.d / 2, 'Boundary Wall');
     }
 
-    // Grand UOL Main Gate Arch at (0, 176)
+    // Grand UOL Main Gate Arch at (-6, 205)
     const pillarGeo = new THREE.BoxGeometry(2.6, 8.5, 2.6);
     const leftPillar = new THREE.Mesh(pillarGeo, wallMat);
-    leftPillar.position.set(-9.5, 4.25, 176);
+    leftPillar.position.set(-15.5, 4.25, 205);
     leftPillar.castShadow = true;
     this.scene.add(leftPillar);
 
     const rightPillar = new THREE.Mesh(pillarGeo, wallMat);
-    rightPillar.position.set(9.5, 4.25, 176);
+    rightPillar.position.set(3.5, 4.25, 205);
     rightPillar.castShadow = true;
     this.scene.add(rightPillar);
 
     const archBeam = new THREE.Mesh(new THREE.BoxGeometry(22, 2.4, 2.4), capMat);
-    archBeam.position.set(0, 8.8, 176);
+    archBeam.position.set(-6, 8.8, 205);
     archBeam.castShadow = true;
     this.scene.add(archBeam);
 
     // Guardhouse
     const guard = new THREE.Mesh(new THREE.BoxGeometry(4, 3.2, 3.5), wallMat);
-    guard.position.set(-13.5, 1.6, 173);
+    guard.position.set(-19.5, 1.6, 202);
     guard.castShadow = true;
     this.scene.add(guard);
 
     // Main Gate Signboard
-    this._createSignboard('THE UNIVERSITY OF LAHORE · MAIN CAMPUS', 0, 8.8, 177.3, 0, '#064e3b', '#34d399', 14, 2.0);
-    this.labelAnchors.push({ name: 'Main Gate (Defence Rd)', pos: new THREE.Vector3(0, 11.5, 176) });
+    this._createSignboard('THE UNIVERSITY OF LAHORE · MAIN CAMPUS', -6, 8.8, 206.3, 0, '#064e3b', '#34d399', 14, 2.0);
+    this.labelAnchors.push({ name: 'Main Gate (South Entrance)', pos: new THREE.Vector3(-6, 11.5, 205) });
   }
 
   _buildBuildings(buildings) {

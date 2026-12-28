@@ -7,7 +7,7 @@ export class PlayerController {
     this.collision = collisionWorld;
     this.atmosphere = atmosphere;
 
-    this.position = new THREE.Vector3(0, 0, 168);
+    this.position = new THREE.Vector3(-6, 0, 196);
     this.velocity = new THREE.Vector3();
     this.yaw = Math.PI; // Facing North into campus
     this.camYaw = Math.PI;
@@ -235,8 +235,8 @@ export class PlayerController {
     }
 
     // Clamp to campus outer bounds
-    this.position.x = THREE.MathUtils.clamp(this.position.x, -230, 230);
-    this.position.z = THREE.MathUtils.clamp(this.position.z, -170, 198);
+    this.position.x = THREE.MathUtils.clamp(this.position.x, -340, 340);
+    this.position.z = THREE.MathUtils.clamp(this.position.z, -280, 280);
 
     // Resolve building & wall collisions
     this.collision.resolveCircle(this.position, this.inVehicle ? 1.55 : 0.65);

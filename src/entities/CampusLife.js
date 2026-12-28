@@ -21,24 +21,26 @@ export class CampusLife {
   }
 
   _initTraffic() {
-    const ringPath = [
-      new THREE.Vector3(-120, 0, 72),
-      new THREE.Vector3(118, 0, 72),
-      new THREE.Vector3(118, 0, -78),
-      new THREE.Vector3(-120, 0, -78),
+    // Real UOL road loops: Uol Soca Street <-> East-Central Spine <-> South Entrance Loop
+    const campusLoop = [
+      new THREE.Vector3(-105, 0, -106),
+      new THREE.Vector3(145, 0, -114),
+      new THREE.Vector3(145, 0, 90),
+      new THREE.Vector3(55, 0, 173),
+      new THREE.Vector3(-77, 0, 176),
     ];
-    const defencePath = [
-      new THREE.Vector3(-220, 0, 190),
-      new THREE.Vector3(220, 0, 190),
-      new THREE.Vector3(220, 0, 195),
-      new THREE.Vector3(-220, 0, 195),
+    const socaStreet = [
+      new THREE.Vector3(-220, 0, -100),
+      new THREE.Vector3(240, 0, -118),
+      new THREE.Vector3(240, 0, -113),
+      new THREE.Vector3(-220, 0, -95),
     ];
 
     const configs = [
-      { path: ringPath, t: 0.0, speed: 14, color: 0x059669, isShuttle: true },
-      { path: ringPath, t: 0.5, speed: 16, color: 0x3b82f6, isShuttle: false },
-      { path: defencePath, t: 0.1, speed: 22, color: 0xe11d48, isShuttle: false },
-      { path: defencePath, t: 0.65, speed: 20, color: 0xf59e0b, isShuttle: false },
+      { path: campusLoop, t: 0.0, speed: 14, color: 0x059669, isShuttle: true },
+      { path: campusLoop, t: 0.5, speed: 16, color: 0x3b82f6, isShuttle: false },
+      { path: socaStreet, t: 0.1, speed: 20, color: 0xe11d48, isShuttle: false },
+      { path: socaStreet, t: 0.65, speed: 18, color: 0xf59e0b, isShuttle: false },
     ];
 
     for (const cfg of configs) {
@@ -103,8 +105,8 @@ export class CampusLife {
 
   _initCoins() {
     const spots = [
-      [0, 150], [0, 58], [-64, -12], [48, -20],
-      [68, 52], [-52, -96], [108, -98], [-128, 42],
+      [-6, 185], [0, 32], [88, -26], [156, -30],
+      [-16, 112], [96, 32], [108, 122], [185, 25],
     ];
     const geo = new THREE.OctahedronGeometry(0.75, 0);
     const mat = new THREE.MeshStandardMaterial({
@@ -182,15 +184,15 @@ export class CampusLife {
         this.missionStage = 0;
         this.onToast?.('Time up! Try the Campus Challenge again.');
       } else if (this.missionStage === 1) {
-        // Student Parking around (92, 112)
-        if (Math.hypot(playerPos.x - 92, playerPos.z - 112) < 24) {
+        // Student Parking around (55, 142)
+        if (Math.hypot(playerPos.x - 55, playerPos.z - 142) < 26) {
           this.missionStage = 2;
           this.audio.playChime();
-          this.onToast?.('Parking reached! Now head to Engineering & CS Block!');
+          this.onToast?.('Parking reached! Now head to CS Department!');
         }
       } else if (this.missionStage === 2) {
-        // Engineering & CS Block entrance around (-68, -14)
-        if (Math.hypot(playerPos.x + 68, playerPos.z + 14) < 22) {
+        // Real OSM CS Department around (90, -68)
+        if (Math.hypot(playerPos.x - 90, playerPos.z + 68) < 28) {
           this.missionActive = false;
           this.missionStage = 0;
           this.audio.playChime();
