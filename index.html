@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UOL Verse 3D — The University of Lahore</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Distance-fading 3D-to-2D building labels -->
+  <div id="labels-layer" aria-hidden="true"></div>
+
+  <!-- Welcome / Loading Splash Screen -->
+  <div id="splash-screen">
+    <div class="splash-card">
+      <div class="splash-badge">MAIN CAMPUS · DEFENCE ROAD, LAHORE</div>
+      <h1 class="splash-title">UOL <span>Verse 3D</span></h1>
+      <p class="splash-subtitle">
+        Explore The University of Lahore in interactive 3D — built from real OpenStreetMap campus geometry.
+      </p>
+
+      <div class="loading-wrap" id="loading-wrap">
+        <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
+        <span class="loading-text" id="loading-text">Fetching UOL campus map data...</span>
+      </div>
+
+      <div class="splash-controls">
+        <div><kbd>WASD</kbd> Move / Drive</div>
+        <div><kbd>Shift</kbd> Sprint / Boost</div>
+        <div><kbd>Space</kbd> Jump / Brake</div>
+        <div><kbd>V</kbd> Toggle Golf Cart</div>
+        <div><kbd>C</kbd> Drone Reel Mode</div>
+        <div><kbd>Mouse</kbd> Look / Orbit</div>
+      </div>
+
+      <button id="start-btn" class="primary-btn" disabled>Loading Campus...</button>
+    </div>
+  </div>
+
+  <!-- Main Minimal Dark HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top-Left: 2D Mini-map -->
+    <div class="hud-panel minimap-panel">
+      <div class="minimap-header">
+        <span>CAMPUS MAP</span>
+        <span class="compass-tag" id="compass-tag">N</span>
+      </div>
+      <canvas id="minimap-canvas" width="176" height="176"></canvas>
+      <div class="minimap-footer">
+        <span id="coords-readout">31.3895° N, 74.2414° E</span>
+      </div>
+    </div>
+
+    <!-- Top-Right: Quick Settings -->
+    <div class="hud-top-right">
+      <div class="hud-panel settings-bar">
+        <div class="btn-group" title="Time of Day">
+          <button class="chip-btn active" data-time="day">Day</button>
+          <button class="chip-btn" data-time="sunset">Sunset</button>
+          <button class="chip-btn" data-time="night">Night</button>
+        </div>
+        <input id="time-slider" type="range" min="0" max="24" step="0.1" value="11.5" title="Time of Day Slider" />
+
+        <div class="divider"></div>
+
+        <div class="btn-group" title="Weather">
+          <button class="chip-btn active" data-weather="clear">Clear</button>
+          <button class="chip-btn" data-weather="smog">Smog</button>
+          <button class="chip-btn" data-weather="rain">Rain</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <button class="icon-btn" id="cam-toggle-btn" title="Toggle Camera / Drone Mode (C)">
+          <span id="cam-label">3rd Person</span>
+        </button>
+        <button class="icon-btn" id="audio-btn" title="Toggle Audio">🔊</button>
+        <button class="icon-btn accent" id="teleport-toggle-btn" title="Fast Travel">Fast Travel</button>
+        <button class="icon-btn" id="mission-toggle-btn" title="Campus Mission">Mission</button>
+      </div>
+
+      <!-- Fast Travel Dropdown -->
+      <div id="teleport-menu" class="hud-panel teleport-menu hidden">
+        <div class="panel-title">FAST TRAVEL · UOL SPOTS</div>
+        <div id="teleport-list" class="teleport-list"></div>
+      </div>
+
+      <!-- Mission Panel -->
+      <div id="mission-panel" class="hud-panel mission-panel hidden">
+        <div class="panel-title">CAMPUS CHALLENGE</div>
+        <p id="mission-desc">
+          Start at Main Gate, find Parking, and reach the CS &amp; IT / Engineering Block within 5:00!
+        </p>
+        <div class="mission-stats">
+          <span id="mission-timer">05:00</span>
+          <span id="coins-counter">Checkpoints: 0 / 8</span>
+        </div>
+        <button id="mission-start-btn" class="primary-btn small">Start Timed Run</button>
+      </div>
+    </div>
+
+    <!-- Bottom-Left: Zone & Controls -->
+    <div class="hud-bottom-left">
+      <div class="hud-panel zone-badge">
+        <span class="zone-dot"></span>
+        <span id="zone-name">You are near: Main Gate · Defence Road</span>
+      </div>
+      <div class="hud-panel controls-strip">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>Shift</kbd> Boost</span>
+        <span><kbd>Space</kbd> Jump/Brake</span>
+        <span><kbd>V</kbd> Golf Cart</span>
+        <span><kbd>C</kbd> Drone Reel</span>
+      </div>
+    </div>
+
+    <!-- Bottom-Right: Mode & Speed -->
+    <div class="hud-panel speed-panel">
+      <div class="mode-pill" id="mode-pill">ON FOOT</div>
+      <div class="speed-val"><span id="speed-num">0</span> <small>km/h</small></div>
+      <div class="coins-mini" id="coins-mini">★ 0 / 8</div>
+    </div>
+  </div>
+
+  <!-- Drone Reel Mode minimal hint -->
+  <div id="drone-banner" class="hidden">
+    DRONE REEL MODE · Press <kbd>C</kbd> to exit · <kbd>H</kbd> to toggle HUD
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
